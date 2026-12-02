@@ -10,7 +10,7 @@ import { useToast } from '@/components/ui/Toast'
 import { useJobs, useTimeSlots } from '@/features/parties/api'
 import { ReportDialog } from '@/features/reports/ReportDialog'
 import { toUserMessage } from '@/lib/errors'
-import { PARTY_TYPE_LABEL } from '@/lib/labels'
+import { JOB_ROLES, JOB_ROLE_LABEL, PARTY_TYPE_LABEL } from '@/lib/labels'
 import type { PublicParty } from '@/types/db'
 import { useRequestJoinPublic, useSearchParties } from './api'
 
@@ -42,8 +42,15 @@ export function DiscoverPage() {
         </fieldset>
         <fieldset>
           <legend className="mb-1 text-sm font-medium">모집 직업</legend>
-          <div className="flex flex-wrap gap-x-4">
-            {jobs.data?.map((j) => <Checkbox key={j.code} label={j.name_ko} checked={selJobs.includes(j.code)} onChange={() => setSelJobs(toggle(selJobs, j.code))} />)}
+          <div className="flex flex-col gap-1">
+            {JOB_ROLES.map((role) => (
+              <div key={role} className="flex flex-wrap items-center gap-x-4">
+                <span className="w-full text-xs text-muted sm:w-32">{JOB_ROLE_LABEL[role]}</span>
+                {jobs.data?.filter((j) => j.role === role).map((j) => (
+                  <Checkbox key={j.code} label={j.name_ko} checked={selJobs.includes(j.code)} onChange={() => setSelJobs(toggle(selJobs, j.code))} />
+                ))}
+              </div>
+            ))}
           </div>
         </fieldset>
         <div className="flex flex-wrap items-center gap-4">

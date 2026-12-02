@@ -309,3 +309,16 @@ export interface DeliveryRow {
   created_at: string
   sent_at: string | null
 }
+
+// ───────── Phase 4: 감사 로그 ─────────
+export interface AuditLogRow {
+  id: string | number
+  action: string
+  target_type: string | null
+  target_id: string | null
+  actor_id: string | null
+  actor_nickname: string | null
+  before: Record<string, unknown> | null
+  after: Record<string, unknown> | null
+  created_at: string
+}

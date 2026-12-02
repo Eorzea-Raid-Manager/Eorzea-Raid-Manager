@@ -54,6 +54,7 @@ export function PartyLayout() {
         <NavLink to={`/parties/${partyId}/stats`} className={tab}>통계</NavLink>
         <NavLink to={`/parties/${partyId}/members`} className={tab}>공대원</NavLink>
         {can(me.role, permissions.data, 'DISCORD_NOTIFY') && <NavLink to={`/parties/${partyId}/discord`} className={tab}>디스코드</NavLink>}
+        {me.role === 'OWNER' && <NavLink to={`/parties/${partyId}/audit`} className={tab}>변경 기록</NavLink>}
         {me.role === 'OWNER' && <NavLink to={`/parties/${partyId}/settings`} className={tab}>설정</NavLink>}
       </nav>
       <Outlet context={context} />

@@ -84,3 +84,26 @@ export const REPORT_REASON_LABEL = {
   FAKE_ATTENDANCE: '허위 출석·부정 이용',
   OTHER: '기타',
 } as const
+
+/** 감사 로그의 action 코드를 사람이 읽는 문장으로 */
+export const AUDIT_ACTION_LABEL: Record<string, string> = {
+  'party.create': '공대를 만들었어요',
+  'party.archive': '공대를 보관했어요',
+  'party.transfer': '공대장을 위임했어요',
+  'permissions.update': '부공대장 권한을 바꿨어요',
+  'invite.create': '초대 링크를 만들었어요',
+  'invite.revoke': '초대 링크를 폐기했어요',
+  'join.request': '가입을 신청했어요',
+  'join.approve': '가입을 승인했어요',
+  'join.reject': '가입을 거절했어요',
+  'member.role': '공대원 역할을 바꿨어요',
+  'member.remove': '공대원을 추방했어요',
+  'member.leave': '공대를 떠났어요',
+  'schedule.create_series': '반복 일정을 만들었어요',
+  'schedule.update_following': '이후 일정을 한꺼번에 수정했어요',
+  'schedule.delete': '일정을 삭제했어요',
+  'schedule.delete_following': '이후 일정을 한꺼번에 삭제했어요',
+  'raid.delete': '레이드 기록을 삭제했어요',
+  'discord.update': '디스코드 연동을 바꿨어요',
+  'discord.delete': '디스코드 연동을 해제했어요',
+}

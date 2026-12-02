@@ -65,7 +65,7 @@ export function StatsPage() {
               <ul className="flex flex-col gap-3">
                 {q.data.monthly.map((m) => (
                   <li key={m.month} className="grid grid-cols-[6.5rem_1fr_3rem] items-center gap-3 text-sm sm:grid-cols-[9rem_1fr_3rem]">
-                    <span>{m.month.replace('-', '년 ')}월 <span className="text-xs text-muted">({m.schedules}회)</span></span>
+                    <span className="whitespace-nowrap">{m.month.replace('-', '.')} <span className="text-xs text-muted">{m.schedules}회</span></span>
                     <Bar value={m.rate} />
                     <span className="text-right tabular-nums">{formatRate(m.rate)}</span>
                   </li>
