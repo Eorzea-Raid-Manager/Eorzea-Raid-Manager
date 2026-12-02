@@ -1,0 +1,43 @@
+// 서버·인증 오류를 사용자에게 보여줄 한국어 문장으로 바꿉니다.
+const MESSAGES: Array<[RegExp, string]> = [
+  [/not authenticated/i, '로그인이 필요해요.'],
+  [/owned party limit/i, '만들 수 있는 공대는 최대 10개예요.'],
+  [/party is full/i, '공대 정원이 가득 찼어요.'],
+  [/invite not found/i, '존재하지 않는 초대 링크예요.'],
+  [/invite revoked/i, '폐기된 초대 링크예요.'],
+  [/invite expired/i, '만료된 초대 링크예요.'],
+  [/invite used up/i, '사용 횟수를 모두 소진한 초대 링크예요.'],
+  [/party (is )?archived/i, '보관된 공대예요.'],
+  [/recruitment closed/i, '지금은 모집하지 않는 공대예요.'],
+  [/already a member/i, '이미 이 공대의 공대원이에요.'],
+  [/already decided/i, '이미 처리된 신청이에요.'],
+  [/request not found/i, '신청을 찾을 수 없어요.'],
+  [/owner must transfer ownership/i, '공대장은 먼저 다른 공대원에게 위임해야 탈퇴할 수 있어요.'],
+  [/new owner must be a member/i, '공대원에게만 위임할 수 있어요.'],
+  [/cannot remove owner/i, '공대장은 추방할 수 없어요.'],
+  [/only owner can remove a sub leader/i, '부공대장은 공대장만 추방할 수 있어요.'],
+  [/invalid job code/i, '존재하지 않는 직업이에요.'],
+  [/invalid slot code/i, '존재하지 않는 활동 시간대예요.'],
+  [/expires_hours/i, '초대 유효 시간은 1~720시간이어야 해요.'],
+  [/max_uses/i, '사용 횟수 제한은 1~100 사이여야 해요.'],
+  [/forbidden|permission denied|row-level security/i, '이 작업을 할 권한이 없어요.'],
+  [/duplicate key|unique constraint/i, '이미 신청했거나 처리된 요청이에요.'],
+  [/invalid login credentials/i, '이메일 또는 비밀번호가 맞지 않아요.'],
+  [/email not confirmed/i, '이메일 인증을 먼저 완료해 주세요.'],
+  [/user already registered/i, '이미 가입된 이메일이에요.'],
+  [/password should be at least/i, '비밀번호가 너무 짧아요.'],
+  [/new password should be different/i, '이전과 다른 비밀번호를 입력해 주세요.'],
+  [/rate limit|too many requests/i, '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.'],
+  [/failed to fetch|network/i, '네트워크 연결을 확인해 주세요.'],
+]
+
+export function toUserMessage(error: unknown): string {
+  const raw =
+    typeof error === 'string' ? error
+    : error && typeof error === 'object' && 'message' in error ? String((error as { message: unknown }).message)
+    : ''
+  for (const [pattern, message] of MESSAGES) {
+    if (pattern.test(raw)) return message
+  }
+  return '문제가 생겼어요. 잠시 후 다시 시도해 주세요.'
+}
