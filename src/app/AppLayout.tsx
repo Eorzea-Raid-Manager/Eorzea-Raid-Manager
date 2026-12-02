@@ -1,0 +1,46 @@
+import { NavLink, Outlet } from 'react-router'
+import { Avatar } from '@/components/common/Avatar'
+import { useAuth } from '@/features/auth/AuthProvider'
+import { useProfile } from '@/features/profile/api'
+import { APP_NAME } from '@/lib/config'
+import { supabase } from '@/lib/supabase'
+import { cn } from '@/lib/utils'
+
+const link = ({ isActive }: { isActive: boolean }) =>
+  cn('flex min-h-10 shrink-0 items-center rounded-md px-3 text-sm transition-colors',
+    isActive ? 'bg-elevated font-bold text-gold' : 'text-muted hover:text-ink')
+
+/** 로그인 후 화면의 공통 틀: 넓은 화면은 왼쪽 메뉴, 좁은 화면은 위쪽 가로 메뉴 */
+export function AppLayout() {
+  const { user } = useAuth()
+  const profile = useProfile(user!.id)
+  const nickname = profile.data?.nickname ?? user?.email ?? ''
+
+  return (
+    <div className="flex min-h-screen flex-wrap">
+      <aside className="flex-[1_1_15rem] border-b border-elevated bg-surface px-3 py-4 md:max-w-60 md:border-b-0 md:border-r md:py-6">
+        <div className="flex flex-col gap-4 md:sticky md:top-6 md:gap-8">
+          <div className="px-3">
+            <p className="font-display text-sm tracking-[0.18em] text-gold">EORZEA</p>
+            <p className="text-xs text-muted">{APP_NAME}</p>
+          </div>
+          <nav aria-label="주 메뉴" className="flex gap-1 overflow-x-auto md:flex-col">
+            <NavLink to="/parties" className={link}>내 공대</NavLink>
+            <NavLink to="/me" className={link}>프로필</NavLink>
+            <NavLink to="/account" className={link}>계정 설정</NavLink>
+          </nav>
+          <div className="flex items-center gap-3 px-3 md:mt-4">
+            <Avatar name={nickname || '?'} path={profile.data?.avatar_path} size={32} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm">{nickname}</p>
+              <button type="button" onClick={() => supabase.auth.signOut()} className="cursor-pointer text-xs text-muted hover:text-ink">로그아웃</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main className="min-w-0 flex-[999_1_34rem] px-5 py-8 md:px-10 md:py-10">
+        <div className="mx-auto max-w-5xl"><Outlet /></div>
+      </main>
+    </div>
+  )
+}
