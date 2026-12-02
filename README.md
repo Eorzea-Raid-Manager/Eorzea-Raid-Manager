@@ -1,0 +1,1 @@
+# Eorzea-Raid-Manager
