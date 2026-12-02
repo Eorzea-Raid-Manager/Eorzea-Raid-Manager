@@ -47,4 +47,4 @@ DB 테스트는 PGlite(메모리 내 PostgreSQL)로 마이그레이션을 적용
 - Phase 1 (계정·공대·권한·RLS): 구현 완료
 - Phase 2 (대시보드·일정·반복·참석·로스터·템플릿): 구현 완료 — 마이그레이션 `0008`, `0009` 추가 적용 필요
 - Phase 3 (레이드 진행·공지·통계·.ics·알림 센터·공대 찾기·신고·디스코드·리마인더): 구현 완료 — 마이그레이션 `0011`~`0014` 추가 적용 필요. 디스코드 전송은 Edge Function 배포가 필요해요: [`docs/06-discord-setup.md`](docs/06-discord-setup.md)
-- Phase 4 이후: [`docs/04-plan.md`](docs/04-plan.md) 참고
+- Phase 4 (보안 점검·감사 로그 화면·번들 분할·모바일 점검·배포 설정): 구현 완료 — 마이그레이션 `0015` 추가 적용 필요. 배포 방법은 [`docs/07-deploy.md`](docs/07-deploy.md)

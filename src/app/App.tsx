@@ -1,11 +1,7 @@
-import { DiscordPage } from '@/features/discord/DiscordPage'
-import { DiscoverPage } from '@/features/discover/DiscoverPage'
-import { NotificationsPage } from '@/features/notifications/NotificationsPage'
-import { RaidPage } from '@/features/raid/RaidPage'
-import { AnnouncementsPage } from '@/features/raid/AnnouncementsPage'
-import { StatsPage } from '@/features/raid/StatsPage'
+import { lazy, Suspense, type ComponentType } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router'
+import { LoadingBlock } from '@/components/common/States'
 import { ToastProvider } from '@/components/ui/Toast'
 import { AuthProvider, PublicOnly, RequireAuth } from '@/features/auth/AuthProvider'
 import { LoginPage } from '@/features/auth/LoginPage'
@@ -13,24 +9,37 @@ import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
 import { SignupPage } from '@/features/auth/SignupPage'
 import { UpdatePasswordPage } from '@/features/auth/UpdatePasswordPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
-import { MyCalendarPage } from '@/features/dashboard/MyCalendarPage'
-import { CreatePartyPage } from '@/features/parties/CreatePartyPage'
 import { InvitePage } from '@/features/parties/InvitePage'
-import { MembersPage } from '@/features/parties/MembersPage'
 import { OverviewPage } from '@/features/parties/OverviewPage'
 import { PartiesPage } from '@/features/parties/PartiesPage'
 import { PartyLayout } from '@/features/parties/PartyLayout'
-import { SettingsPage } from '@/features/parties/SettingsPage'
-import { ScheduleDetailPage } from '@/features/schedules/ScheduleDetailPage'
-import { ScheduleFormPage } from '@/features/schedules/ScheduleFormPage'
-import { SchedulePage } from '@/features/schedules/SchedulePage'
-import { AccountPage } from '@/features/profile/AccountPage'
-import { ProfilePage } from '@/features/profile/ProfilePage'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { AppLayout } from './AppLayout'
 import { AuthLayout } from './AuthLayout'
 import { ConfigMissing } from './ConfigMissing'
 import { NotFoundPage } from './NotFoundPage'
+
+
+// 화면 단위로 나눠서 필요할 때만 내려받습니다.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const page = <K extends string, P extends object = object>(load: () => Promise<Record<K, ComponentType<P>>>, name: K) =>
+  lazy(() => load().then((m) => ({ default: m[name] })))
+const DiscordPage = page(() => import('@/features/discord/DiscordPage'), 'DiscordPage')
+const DiscoverPage = page(() => import('@/features/discover/DiscoverPage'), 'DiscoverPage')
+const NotificationsPage = page(() => import('@/features/notifications/NotificationsPage'), 'NotificationsPage')
+const RaidPage = page(() => import('@/features/raid/RaidPage'), 'RaidPage')
+const AnnouncementsPage = page(() => import('@/features/raid/AnnouncementsPage'), 'AnnouncementsPage')
+const StatsPage = page(() => import('@/features/raid/StatsPage'), 'StatsPage')
+const MyCalendarPage = page(() => import('@/features/dashboard/MyCalendarPage'), 'MyCalendarPage')
+const CreatePartyPage = page(() => import('@/features/parties/CreatePartyPage'), 'CreatePartyPage')
+const MembersPage = page(() => import('@/features/parties/MembersPage'), 'MembersPage')
+const SettingsPage = page(() => import('@/features/parties/SettingsPage'), 'SettingsPage')
+const ScheduleDetailPage = page(() => import('@/features/schedules/ScheduleDetailPage'), 'ScheduleDetailPage')
+const ScheduleFormPage = page(() => import('@/features/schedules/ScheduleFormPage'), 'ScheduleFormPage')
+const SchedulePage = page(() => import('@/features/schedules/SchedulePage'), 'SchedulePage')
+const AccountPage = page(() => import('@/features/profile/AccountPage'), 'AccountPage')
+const ProfilePage = page(() => import('@/features/profile/ProfilePage'), 'ProfilePage')
+const AuditPage = page(() => import('@/features/audit/AuditPage'), 'AuditPage')
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } },
@@ -44,6 +53,7 @@ export function App() {
       <ToastProvider>
         <AuthProvider>
           <BrowserRouter>
+            <Suspense fallback={<LoadingBlock />}>
             <Routes>
               <Route element={<PublicOnly />}>
                 <Route element={<AuthLayout />}>
@@ -72,6 +82,7 @@ export function App() {
                     <Route path="announcements" element={<AnnouncementsPage />} />
                     <Route path="stats" element={<StatsPage />} />
                     <Route path="discord" element={<DiscordPage />} />
+                    <Route path="audit" element={<AuditPage />} />
                     <Route path="members" element={<MembersPage />} />
                     <Route path="settings" element={<SettingsPage />} />
                   </Route>
@@ -83,6 +94,7 @@ export function App() {
 
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
+            </Suspense>
           </BrowserRouter>
         </AuthProvider>
       </ToastProvider>

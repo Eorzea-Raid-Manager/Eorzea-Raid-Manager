@@ -23,7 +23,7 @@ export function NotificationsPage() {
       {q.isLoading ? <LoadingBlock /> : q.error ? <ErrorNotice error={q.error} onRetry={() => q.refetch()} /> : rows.length === 0 ? (
         <EmptyState title="알림이 없어요" description="일정, 공지, 가입 신청 같은 소식이 여기에 쌓여요." />
       ) : (
-        <ul className="divide-y divide-elevated border-y border-elevated">
+        <ul className="divide-y divide-elevated border-b border-elevated">
           {rows.map((n) => {
             const body = (
               <>

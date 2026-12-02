@@ -121,22 +121,22 @@ function Attempts({ partyId, raidId, attempts, canEdit, onDeleteRaid }: { partyI
       {canEdit && (
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
           <div className="flex-1"><TextInput label="메모 (선택)" value={note} maxLength={200} placeholder="예: 2페이즈 광뎀에서 전멸" onChange={(e) => setNote(e.target.value)} /></div>
-          <div className="flex gap-2">
-            <Button variant="secondary" className="flex-1" loading={record.isPending} onClick={() => add('WIPE')}>전멸</Button>
-            <Button className="flex-1" loading={record.isPending} onClick={() => add('CLEAR')}>클리어</Button>
+          <div className="flex gap-2 sm:shrink-0">
+            <Button variant="secondary" className="flex-1 whitespace-nowrap sm:flex-none" loading={record.isPending} onClick={() => add('WIPE')}>전멸</Button>
+            <Button className="flex-1 whitespace-nowrap sm:flex-none" loading={record.isPending} onClick={() => add('CLEAR')}>클리어</Button>
           </div>
         </div>
       )}
       {attempts.length === 0 ? <p className="text-sm text-muted">아직 기록이 없어요.</p> : (
         <ul className="flex flex-col">
           {attempts.map((a) => (
-            <li key={a.id} className="flex items-center gap-3 border-b border-elevated/60 py-2 text-sm last:border-0">
-              <span className="w-10 shrink-0 text-muted">#{a.attempt_no}</span>
+            <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-elevated/60 py-2 text-sm last:border-0">
+              <span className="w-8 shrink-0 text-muted">#{a.attempt_no}</span>
               <Badge tone={a.result === 'CLEAR' ? 'ok' : 'muted'}>{a.result === 'CLEAR' ? '클리어' : '전멸'}</Badge>
-              <span className="min-w-0 flex-1 truncate">{a.progress_note}</span>
-              <span className="shrink-0 text-xs text-muted">{formatSeoul(a.attempted_at, 'M/d HH:mm')}</span>
-              {canEdit && <button type="button" className="min-h-9 cursor-pointer px-1 text-xs text-muted hover:text-danger"
+              <span className="flex-1 text-xs text-muted">{formatSeoul(a.attempted_at, 'M/d HH:mm')}</span>
+              {canEdit && <button type="button" className="min-h-9 shrink-0 cursor-pointer whitespace-nowrap px-1 text-xs text-muted hover:text-danger"
                 onClick={() => delAttempt.mutate(a.id, { onError: (e) => toast.error(toUserMessage(e)) })}>삭제</button>}
+              {a.progress_note && <span className="basis-full break-words pl-11">{a.progress_note}</span>}
             </li>
           ))}
         </ul>
