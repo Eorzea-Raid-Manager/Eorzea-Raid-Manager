@@ -1,3 +1,9 @@
+import { DiscordPage } from '@/features/discord/DiscordPage'
+import { DiscoverPage } from '@/features/discover/DiscoverPage'
+import { NotificationsPage } from '@/features/notifications/NotificationsPage'
+import { RaidPage } from '@/features/raid/RaidPage'
+import { AnnouncementsPage } from '@/features/raid/AnnouncementsPage'
+import { StatsPage } from '@/features/raid/StatsPage'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { ToastProvider } from '@/components/ui/Toast'
@@ -52,6 +58,8 @@ export function App() {
                 <Route element={<AppLayout />}>
                   <Route index element={<DashboardPage />} />
                   <Route path="calendar" element={<MyCalendarPage />} />
+                  <Route path="notifications" element={<NotificationsPage />} />
+                  <Route path="discover" element={<DiscoverPage />} />
                   <Route path="parties" element={<PartiesPage />} />
                   <Route path="parties/new" element={<CreatePartyPage />} />
                   <Route path="parties/:partyId" element={<PartyLayout />}>
@@ -60,6 +68,10 @@ export function App() {
                     <Route path="schedules/new" element={<ScheduleFormPage mode="create" />} />
                     <Route path="schedules/:scheduleId" element={<ScheduleDetailPage />} />
                     <Route path="schedules/:scheduleId/edit" element={<ScheduleFormPage mode="edit" />} />
+                    <Route path="raids" element={<RaidPage />} />
+                    <Route path="announcements" element={<AnnouncementsPage />} />
+                    <Route path="stats" element={<StatsPage />} />
+                    <Route path="discord" element={<DiscordPage />} />
                     <Route path="members" element={<MembersPage />} />
                     <Route path="settings" element={<SettingsPage />} />
                   </Route>

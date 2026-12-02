@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { SelectInput, TextInput } from '@/components/ui/Fields'
 import { useToast } from '@/components/ui/Toast'
+import { ReportDialog } from '@/features/reports/ReportDialog'
 import { toUserMessage } from '@/lib/errors'
 import { inviteUrl } from '@/lib/invite'
 import { ROLE_LABEL } from '@/lib/labels'
@@ -25,6 +26,7 @@ export function MembersPage() {
   const remove = useRemoveMember(party.id)
   const setRole = useSetMemberRole(party.id)
   const [target, setTarget] = useState<PartyMember | null>(null)
+  const [reporting, setReporting] = useState<PartyMember | null>(null)
 
   const jobName = (code: string | null) => (code ? jobs.data?.find((j) => j.code === code)?.name_ko ?? code : null)
   // 공대장은 누구든(본인 제외), 부공대장은 일반 공대원만 추방할 수 있어요. (서버도 같은 규칙으로 검사합니다)
@@ -68,6 +70,7 @@ export function MembersPage() {
                 ) : (
                   <Badge tone={m.role === 'OWNER' ? 'gold' : 'muted'}>{ROLE_LABEL[m.role]}</Badge>
                 )}
+                {m.user_id !== userId && <Button variant="ghost" size="sm" onClick={() => setReporting(m)}>신고</Button>}
                 {canRemove(m) && <Button variant="danger" size="sm" onClick={() => setTarget(m)}>추방</Button>}
               </li>
             )
@@ -78,6 +81,7 @@ export function MembersPage() {
       {canManage && <JoinRequests partyId={party.id} />}
       {canManage && <Invites partyId={party.id} archived={Boolean(party.archived_at)} />}
 
+      {reporting && <ReportDialog open type="MEMBER" target={reporting.user_id} label={reporting.profiles?.nickname ?? '공대원'} onClose={() => setReporting(null)} />}
       <ConfirmDialog open={Boolean(target)} danger title="공대원을 추방할까요?" confirmLabel="추방" loading={remove.isPending}
         onCancel={() => setTarget(null)}
         onConfirm={async () => {

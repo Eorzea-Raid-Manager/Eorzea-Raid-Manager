@@ -197,3 +197,115 @@ export interface PartyTemplate {
   roster_snapshot: RosterDraftItem[]
   created_at: string
 }
+
+// ───────── Phase 3-A: 레이드 진행·공지·통계 ─────────
+export type RaidStatus = 'NOT_STARTED' | 'PROGRESS' | 'CLEAR'
+export type AttemptResult = 'WIPE' | 'CLEAR'
+
+export interface RaidProgress {
+  id: string
+  party_id: string
+  content_type: PartyType
+  raid_name: string
+  floor: number | null
+  current_progress: string | null
+  target_progress: string | null
+  status: RaidStatus
+  cleared_at: string | null
+  video_url: string | null
+  material_url: string | null
+  updated_at: string
+}
+
+export interface RaidAttempt {
+  id: string
+  party_id: string
+  raid_progress_id: string
+  schedule_id: string | null
+  attempt_no: number
+  result: AttemptResult
+  progress_note: string | null
+  attempted_at: string
+}
+
+export interface Announcement {
+  id: string
+  party_id: string
+  title: string
+  body: string
+  is_pinned: boolean
+  created_by: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface MemberStat {
+  user_id: string
+  nickname: string
+  available: number
+  partial: number
+  unavailable: number
+  pending: number
+  total: number
+  rate: number | null
+}
+
+export interface PartyStats {
+  schedules_total: number
+  schedules_cancelled: number
+  attempts_total: number
+  attempts_clear: number
+  clears: number
+  attended: number
+  expected: number
+  members: MemberStat[]
+  monthly: Array<{ month: string; schedules: number; rate: number | null }>
+}
+
+// ───────── Phase 3-B: 알림 ─────────
+export type NotificationKind =
+  | 'SCHEDULE_NEW' | 'SCHEDULE_CANCELLED' | 'ANNOUNCEMENT' | 'JOIN_REQUEST' | 'JOIN_APPROVED' | 'JOIN_REJECTED' | 'RAID_CLEAR'
+
+export interface AppNotification {
+  id: string
+  user_id: string
+  party_id: string | null
+  kind: NotificationKind
+  title: string
+  body: string | null
+  link: string | null
+  read_at: string | null
+  created_at: string
+}
+
+// ───────── Phase 3-C: 공개 공대 찾기·신고 ─────────
+export interface PublicParty {
+  id: string
+  name: string
+  intro: string | null
+  type: PartyType
+  recruit_status: 'OPEN' | 'CLOSED'
+  recruiting_jobs: string[]
+  active_slots: string[]
+  regular_schedule_note: string | null
+  member_count: number
+  max_members: number
+  is_member: boolean
+  has_pending: boolean
+}
+
+export type ReportReason = 'ABUSE' | 'SPAM_AD' | 'IMPERSONATION' | 'PRIVACY' | 'SCAM' | 'FAKE_ATTENDANCE' | 'OTHER'
+export type ReportTarget = 'PARTY' | 'MEMBER' | 'ANNOUNCEMENT' | 'SCHEDULE' | 'PROFILE'
+
+// ───────── Phase 3-D: 디스코드 ─────────
+export interface DiscordStatus { configured: boolean; enabled: boolean; hint: string | null }
+export interface DeliveryRow {
+  id: string
+  kind: string
+  content: string
+  status: 'PENDING' | 'SENT' | 'FAILED'
+  attempts: number
+  last_error: string | null
+  created_at: string
+  sent_at: string | null
+}
