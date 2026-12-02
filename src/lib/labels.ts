@@ -88,7 +88,6 @@ export const REPORT_REASON_LABEL = {
 /** 감사 로그의 action 코드를 사람이 읽는 문장으로 */
 export const AUDIT_ACTION_LABEL: Record<string, string> = {
   'party.create': '공대를 만들었어요',
-  'party.archive': '공대를 보관했어요',
   'party.transfer': '공대장을 위임했어요',
   'permissions.update': '부공대장 권한을 바꿨어요',
   'invite.create': '초대 링크를 만들었어요',
@@ -104,6 +103,31 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   'schedule.delete': '일정을 삭제했어요',
   'schedule.delete_following': '이후 일정을 한꺼번에 삭제했어요',
   'raid.delete': '레이드 기록을 삭제했어요',
+  'party.archive': '공대를 보관했어요',
+  'party.unarchive': '공대 보관을 해제했어요',
+  'party.delete_request': '공대 삭제를 예약했어요',
+  'party.delete_cancel': '공대 삭제를 취소했어요',
+  'roster.share': '로스터 공유 링크를 만들었어요',
+  'poll.create': '일정 투표를 만들었어요',
+  'poll.confirm': '투표로 일정을 확정했어요',
+  'poll.delete': '일정 투표를 삭제했어요',
   'discord.update': '디스코드 연동을 바꿨어요',
   'discord.delete': '디스코드 연동을 해제했어요',
 }
+
+export const REPORT_TARGET_LABEL = { PARTY: '공대', MEMBER: '공대원', ANNOUNCEMENT: '공지', SCHEDULE: '일정', PROFILE: '프로필' } as const
+export const REPORT_STATUS_LABEL = { OPEN: '접수', REVIEWING: '검토 중', RESOLVED: '조치 완료', DISMISSED: '문제 없음' } as const
+
+/** 운영자 처리 기록의 action 코드 */
+export const ADMIN_ACTION_LABEL: Record<string, string> = {
+  'admin.user_delete': '강제 탈퇴',
+  'admin.user_suspend': '계정 정지',
+  'admin.user_unsuspend': '정지 해제',
+  'admin.report_status': '신고 처리',
+  'admin.party_hide': '공대 공개 해제',
+}
+
+export const LOOT_SLOT_LABEL = {
+  WEAPON: '무기', HEAD: '머리', BODY: '몸통', HANDS: '손', LEGS: '다리', FEET: '발',
+  EARRING: '귀걸이', NECKLACE: '목걸이', BRACELET: '팔찌', RING: '반지', MATERIAL: '강화 재료', TOKEN: '교환 아이템', OTHER: '기타',
+} as const

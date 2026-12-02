@@ -1,9 +1,11 @@
 import { useMemo, useState, type DragEvent } from 'react'
 import { ErrorNotice, LoadingBlock } from '@/components/common/States'
+import { JobIcon } from '@/components/common/JobIcon'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { inputClass, SelectInput, TextInput } from '@/components/ui/Fields'
 import { useToast } from '@/components/ui/Toast'
+import { SharePanel } from '@/features/share/SharePanel'
 import { useJobs } from '@/features/parties/api'
 import { toUserMessage } from '@/lib/errors'
 import { ATTENDANCE_LABEL, ATTENDANCE_TONE } from '@/lib/labels'
@@ -136,7 +138,7 @@ function RosterEditor({ schedule, members, canEdit, positions, jobs, server }: E
                 ) : (
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm">
                     <span className={cn('font-medium', !m && !item.substitute_name && 'text-muted')}>{item.substitute_name ?? (m ? memberName(m) : '비어 있음')}</span>
-                    {jobName(item.job_code) && <span className="text-muted">{jobName(item.job_code)}</span>}
+                    {jobName(item.job_code) && <span className="flex items-center gap-1.5 text-muted"><JobIcon job={jobs.find((j) => j.code === item.job_code)} />{jobName(item.job_code)}</span>}
                     {item.is_substitute && <Badge tone="warn">대타</Badge>}
                   </div>
                 )}
@@ -171,6 +173,7 @@ function RosterEditor({ schedule, members, canEdit, positions, jobs, server }: E
       )}
 
       {canEdit && <RosterTools schedule={schedule} draft={draft} dirty={dirty} />}
+      {canEdit && <SharePanel scheduleId={schedule.id} />}
     </section>
   )
 }

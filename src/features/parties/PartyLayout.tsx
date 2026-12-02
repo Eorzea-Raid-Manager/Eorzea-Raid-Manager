@@ -6,6 +6,7 @@ import { buttonClass } from '@/components/ui/Button'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { can } from '@/lib/permissions'
 import { PARTY_TYPE_LABEL, ROLE_LABEL } from '@/lib/labels'
+import { formatSeoul } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { useMembers, useParty, usePermissions } from './api'
 import type { PartyContext } from './PartyContext'
@@ -46,10 +47,18 @@ export function PartyLayout() {
       <PageHeader title={party.data.name}
         description={`${PARTY_TYPE_LABEL[party.data.type]} · ${members.data?.length ?? 0}/${party.data.max_members}명`}
         actions={<><Badge tone={me.role === 'OWNER' ? 'gold' : 'muted'}>{ROLE_LABEL[me.role]}</Badge>{party.data.archived_at && <Badge tone="warn">보관됨</Badge>}</>} />
+      {party.data.deletion_scheduled_at && (
+        <p role="status" className="border border-warn px-4 py-3 text-sm leading-relaxed">
+          이 공대는 <b>{formatSeoul(party.data.deletion_scheduled_at, 'M월 d일 HH:mm')}</b>에 삭제될 예정이에요.
+          {me.role === 'OWNER' ? ' 설정에서 취소할 수 있어요.' : ' 공대장이 취소하지 않으면 모든 기록이 사라져요.'}
+        </p>
+      )}
       <nav aria-label="공대 메뉴" className="-mt-2 flex gap-5 overflow-x-auto border-b border-elevated whitespace-nowrap">
         <NavLink to={`/parties/${partyId}`} end className={tab}>개요</NavLink>
         <NavLink to={`/parties/${partyId}/schedules`} className={tab}>일정</NavLink>
+        <NavLink to={`/parties/${partyId}/polls`} className={tab}>투표</NavLink>
         <NavLink to={`/parties/${partyId}/raids`} className={tab}>레이드</NavLink>
+        <NavLink to={`/parties/${partyId}/loot`} className={tab}>분배</NavLink>
         <NavLink to={`/parties/${partyId}/announcements`} className={tab}>공지</NavLink>
         <NavLink to={`/parties/${partyId}/stats`} className={tab}>통계</NavLink>
         <NavLink to={`/parties/${partyId}/members`} className={tab}>공대원</NavLink>

@@ -74,6 +74,10 @@ export function useDeleteRaid(partyId: string) {
   return useRaidAction<string>(partyId, (id) => rpc('delete_raid_progress', { p_id: id }))
 }
 
+export function useSaveRaidNotes(partyId: string) {
+  return useRaidAction<{ id: string; notes: string }>(partyId, (v) => rpc('save_raid_notes', { p_id: v.id, p_notes: v.notes }))
+}
+
 export function useRecordAttempt(partyId: string) {
   return useRaidAction<{ progress: string; result: AttemptResult; note: string }>(partyId, (v) =>
     rpc('record_attempt', { p_progress: v.progress, p_result: v.result, p_note: v.note }))
@@ -88,7 +92,7 @@ export function useAnnouncements(partyId: string) {
   return useQuery({
     queryKey: rkeys.announcements(partyId),
     queryFn: async () => {
-      const { data, error } = await supabase.from('announcements').select('*').eq('party_id', partyId)
+      const { data, error } = await supabase.from('announcements').select('*').eq('party_id', partyId).is('deleted_at', null)
         .order('is_pinned', { ascending: false }).order('created_at', { ascending: false }).returns<Announcement[]>()
       if (error) throw error
       return data

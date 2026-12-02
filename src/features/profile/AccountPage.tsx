@@ -6,12 +6,15 @@ import { Button } from '@/components/ui/Button'
 import { TextInput } from '@/components/ui/Fields'
 import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/features/auth/AuthProvider'
+import { useProfile } from './api'
+import { DeleteAccount } from './DeleteAccount'
 import { updatePasswordSchema, type UpdatePasswordValues } from '@/features/auth/schemas'
 import { toUserMessage } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
 
 export function AccountPage() {
   const { user } = useAuth()
+  const profile = useProfile(user!.id)
   const toast = useToast()
   const [serverError, setServerError] = useState<string | null>(null)
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<UpdatePasswordValues>({ resolver: zodResolver(updatePasswordSchema) })
@@ -48,6 +51,8 @@ export function AccountPage() {
         <h2 id="out-title" className="text-lg font-bold">로그아웃</h2>
         <div className="mt-4"><Button variant="secondary" onClick={() => supabase.auth.signOut()}>로그아웃</Button></div>
       </section>
+
+      {profile.data && <DeleteAccount nickname={profile.data.nickname} />}
     </div>
   )
 }

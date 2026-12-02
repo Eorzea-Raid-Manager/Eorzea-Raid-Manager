@@ -100,11 +100,11 @@ describe('스키마 일괄 점검', () => {
     expect(rows).toEqual([])
   })
 
-  it('비로그인은 public 함수를 실행할 수 없다', async () => {
+  it('비로그인이 실행할 수 있는 public 함수는 이메일 중복 확인, 공유 로스터·캘린더 구독·초대 미리보기 조회뿐이다', async () => {
     await admin()
     const rows = await q<{ proname: string }>(`select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')`)
-    expect(rows.map((r) => r.proname)).toEqual([])
+    expect(rows.map((r) => r.proname).sort()).toEqual(['email_available', 'get_calendar_feed', 'get_shared_roster', 'invite_og'])
   })
 
   it('로그인 사용자는 어떤 테이블에도 테이블 단위 쓰기 권한이 없다', async () => {

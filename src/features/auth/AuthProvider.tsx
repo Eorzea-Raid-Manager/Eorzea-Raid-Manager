@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router'
 import type { Session, User } from '@supabase/supabase-js'
 import { LoadingBlock } from '@/components/common/States'
+import { LandingPage } from '@/features/landing/LandingPage'
 import { rememberPostLoginPath, takePostLoginPath } from '@/lib/invite'
 import { supabase } from '@/lib/supabase'
 
@@ -34,6 +35,8 @@ export function RequireAuth() {
   const location = useLocation()
   if (loading) return <LoadingBlock />
   if (!session) {
+    // 첫 화면은 로그인 화면 대신 소개 페이지를 보여 줍니다.
+    if (location.pathname === '/') return <LandingPage />
     rememberPostLoginPath(location.pathname + location.search)
     return <Navigate to="/login" replace />
   }

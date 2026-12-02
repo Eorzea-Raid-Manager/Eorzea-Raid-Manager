@@ -3,7 +3,7 @@ import { EmptyState, ErrorNotice, LoadingBlock } from '@/components/common/State
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
-import { SelectInput, TextInput } from '@/components/ui/Fields'
+import { SelectInput, TextArea, TextInput } from '@/components/ui/Fields'
 import { useToast } from '@/components/ui/Toast'
 import { usePartyContext } from '@/features/parties/PartyContext'
 import { toUserMessage } from '@/lib/errors'
@@ -13,7 +13,7 @@ import { attemptSummary } from '@/lib/stats'
 import { formatSeoul } from '@/lib/time'
 import type { PartyType, RaidAttempt, RaidProgress, RaidStatus } from '@/types/db'
 import {
-  useDeleteAttempt, useDeleteRaid, useRaidAttempts, useRaidProgress, useRecordAttempt, useSaveRaid, type RaidInput,
+  useDeleteAttempt, useDeleteRaid, useRaidAttempts, useRaidProgress, useRecordAttempt, useSaveRaid, useSaveRaidNotes, type RaidInput,
 } from './api'
 
 const STATUSES = Object.keys(RAID_STATUS_LABEL) as RaidStatus[]
@@ -88,6 +88,7 @@ function RaidRow({ row, attempts, canEdit, onEdit, partyId }: { row: RaidProgres
             {row.cleared_at && ` · ${formatSeoul(row.cleared_at, 'yyyy.M.d')} 클리어`}
           </p>
           <p className="mt-0.5 text-xs text-muted">트라이 {sum.total}회{sum.clearedAt ? ` · ${sum.clearedAt}번째에 클리어` : ''}</p>
+          {row.notes && !open && <p className="mt-2 max-w-2xl whitespace-pre-wrap break-words border-l-2 border-gold/50 pl-3 text-sm leading-relaxed">{row.notes}</p>}
         </div>
         <div className="flex flex-wrap gap-1.5">
           {row.video_url && <a className="min-h-9 content-center text-sm text-gold underline" href={row.video_url} target="_blank" rel="noreferrer noopener">영상</a>}
@@ -96,12 +97,32 @@ function RaidRow({ row, attempts, canEdit, onEdit, partyId }: { row: RaidProgres
           {canEdit && <Button size="sm" variant="secondary" onClick={onEdit}>수정</Button>}
         </div>
       </div>
+      {open && <Notes partyId={partyId} row={row} canEdit={canEdit} />}
       {open && <Attempts partyId={partyId} raidId={row.id} attempts={attempts} canEdit={canEdit} onDeleteRaid={() => setConfirmDelete(true)} />}
       <ConfirmDialog open={confirmDelete} title="레이드 기록을 삭제할까요?" danger confirmLabel="삭제" loading={del.isPending}
         onConfirm={remove} onCancel={() => setConfirmDelete(false)}>
         트라이 기록도 함께 삭제되고 되돌릴 수 없어요.
       </ConfirmDialog>
     </li>
+  )
+}
+
+function Notes({ partyId, row, canEdit }: { partyId: string; row: RaidProgress; canEdit: boolean }) {
+  const save = useSaveRaidNotes(partyId)
+  const toast = useToast()
+  const [text, setText] = useState(row.notes ?? '')
+  const dirty = text.trim() !== (row.notes ?? '')
+  if (!canEdit) return row.notes ? <p className="whitespace-pre-wrap break-words border-l-2 border-elevated pl-4 text-sm leading-relaxed">{row.notes}</p> : null
+  const onSave = async () => {
+    try { await save.mutateAsync({ id: row.id, notes: text }); toast.success('메모를 저장했어요.') }
+    catch (e) { toast.error(toUserMessage(e)) }
+  }
+  return (
+    <div className="flex flex-col gap-2 border-l-2 border-elevated pl-4">
+      <TextArea label="층 공략 메모" value={text} maxLength={2000} placeholder="예: 2페이즈 시작 전에 버프 갱신, 탱커 교대는 3번째 장판 뒤"
+        hint={`${text.length}/2000 · 공대원 모두에게 보여요.`} onChange={(e) => setText(e.target.value)} />
+      <div><Button size="sm" disabled={!dirty} loading={save.isPending} onClick={onSave}>메모 저장</Button></div>
+    </div>
   )
 }
 

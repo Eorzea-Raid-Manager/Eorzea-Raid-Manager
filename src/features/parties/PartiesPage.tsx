@@ -47,7 +47,7 @@ export function PartiesPage() {
                   </span>
                 </span>
                 <span className="flex gap-2">
-                  {party.archived_at && <Badge tone="warn">보관됨</Badge>}
+                  {party.deletion_scheduled_at ? <Badge tone="warn">삭제 예정</Badge> : party.archived_at && <Badge tone="warn">보관됨</Badge>}
                   <Badge tone={myRole === 'OWNER' ? 'gold' : 'muted'}>{ROLE_LABEL[myRole]}</Badge>
                 </span>
               </Link>

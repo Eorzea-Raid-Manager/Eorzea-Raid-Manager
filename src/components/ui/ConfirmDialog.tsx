@@ -8,12 +8,13 @@ type Props = {
   confirmLabel?: string
   danger?: boolean
   loading?: boolean
+  confirmDisabled?: boolean
   onConfirm: () => void
   onCancel: () => void
 }
 
 /** 삭제·위임처럼 되돌리기 어려운 작업 전에 확인을 받는 대화상자 (네이티브 <dialog> 사용) */
-export function ConfirmDialog({ open, title, children, confirmLabel = '확인', danger = false, loading = false, onConfirm, onCancel }: Props) {
+export function ConfirmDialog({ open, title, children, confirmLabel = '확인', danger = false, loading = false, confirmDisabled = false, onConfirm, onCancel }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel = '확인', 
       {children && <div className="mt-2 text-sm leading-relaxed text-muted">{children}</div>}
       <div className="mt-6 flex justify-end gap-2">
         <Button variant="secondary" onClick={onCancel} disabled={loading}>취소</Button>
-        <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} loading={loading}>{confirmLabel}</Button>
+        <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} loading={loading} disabled={confirmDisabled}>{confirmLabel}</Button>
       </div>
     </dialog>
   )

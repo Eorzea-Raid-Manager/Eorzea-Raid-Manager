@@ -40,6 +40,13 @@ const SchedulePage = page(() => import('@/features/schedules/SchedulePage'), 'Sc
 const AccountPage = page(() => import('@/features/profile/AccountPage'), 'AccountPage')
 const ProfilePage = page(() => import('@/features/profile/ProfilePage'), 'ProfilePage')
 const AuditPage = page(() => import('@/features/audit/AuditPage'), 'AuditPage')
+const PollsPage = page(() => import('@/features/polls/PollsPage'), 'PollsPage')
+const PollDetailPage = page(() => import('@/features/polls/PollDetailPage'), 'PollDetailPage')
+const TermsPage = page(() => import('@/features/legal/TermsPage'), 'TermsPage')
+const PrivacyPage = page(() => import('@/features/legal/PrivacyPage'), 'PrivacyPage')
+const LootPage = page(() => import('@/features/loot/LootPage'), 'LootPage')
+const SharedRosterPage = page(() => import('@/features/share/SharedRosterPage'), 'SharedRosterPage')
+const AdminPage = page(() => import('@/features/admin/AdminPage'), 'AdminPage')
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } },
@@ -55,6 +62,10 @@ export function App() {
           <BrowserRouter>
             <Suspense fallback={<LoadingBlock />}>
             <Routes>
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/s/:token" element={<SharedRosterPage />} />
+
               <Route element={<PublicOnly />}>
                 <Route element={<AuthLayout />}>
                   <Route path="/login" element={<LoginPage />} />
@@ -78,7 +89,10 @@ export function App() {
                     <Route path="schedules/new" element={<ScheduleFormPage mode="create" />} />
                     <Route path="schedules/:scheduleId" element={<ScheduleDetailPage />} />
                     <Route path="schedules/:scheduleId/edit" element={<ScheduleFormPage mode="edit" />} />
+                    <Route path="polls" element={<PollsPage />} />
+                    <Route path="polls/:pollId" element={<PollDetailPage />} />
                     <Route path="raids" element={<RaidPage />} />
+                    <Route path="loot" element={<LootPage />} />
                     <Route path="announcements" element={<AnnouncementsPage />} />
                     <Route path="stats" element={<StatsPage />} />
                     <Route path="discord" element={<DiscordPage />} />
@@ -89,6 +103,7 @@ export function App() {
                   <Route path="invite/:token" element={<InvitePage />} />
                   <Route path="me" element={<ProfilePage />} />
                   <Route path="account" element={<AccountPage />} />
+                  <Route path="admin" element={<AdminPage />} />
                 </Route>
               </Route>
 

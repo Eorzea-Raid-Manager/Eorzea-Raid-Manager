@@ -14,6 +14,7 @@ export const signupSchema = z
     email,
     password: newPassword,
     passwordConfirm: z.string(),
+    agree: z.boolean().refine((v) => v, '이용약관과 개인정보 처리방침에 동의해 주세요.'),
   })
   .refine((v) => v.password === v.passwordConfirm, { message: '비밀번호가 서로 달라요.', path: ['passwordConfirm'] })
 

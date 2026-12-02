@@ -64,6 +64,7 @@ export interface Party {
   active_slots: string[]
   regular_schedule_note: string | null
   archived_at: string | null
+  deletion_scheduled_at: string | null
   created_at: string
 }
 
@@ -214,6 +215,7 @@ export interface RaidProgress {
   cleared_at: string | null
   video_url: string | null
   material_url: string | null
+  notes: string | null
   updated_at: string
 }
 
@@ -321,4 +323,101 @@ export interface AuditLogRow {
   before: Record<string, unknown> | null
   after: Record<string, unknown> | null
   created_at: string
+}
+
+// ───────── 플랫폼 관리자 ─────────
+export interface AdminOverview { total_users: number; new_users_7d: number; active_parties: number; open_reports: number }
+export interface AdminUserRow {
+  id: string
+  email: string | null
+  nickname: string
+  character_name: string | null
+  home_world: string | null
+  created_at: string
+  last_sign_in_at: string | null
+  email_confirmed_at: string | null
+  party_count: number
+  owned_party_count: number
+  is_admin: boolean
+  banned_until: string | null
+  total_count: number
+}
+export interface AdminActionRow {
+  id: string | number
+  action: string
+  target_id: string | null
+  actor_nickname: string | null
+  before: { nickname?: string; label?: string } | null
+  after: { reason?: string; transferred?: number; deleted_parties?: number; status?: string; until?: string | null; count?: number } | null
+  created_at: string
+}
+export type ReportStatus = 'OPEN' | 'REVIEWING' | 'RESOLVED' | 'DISMISSED'
+export interface AdminReportRow {
+  id: string
+  target_type: ReportTarget
+  target_id: string
+  party_id: string | null
+  party_name: string | null
+  target_user_id: string | null
+  target_label: string | null
+  reporter_nickname: string | null
+  reason: ReportReason
+  detail: string | null
+  status: ReportStatus
+  created_at: string
+  same_target_count: number
+  target_banned: boolean
+  party_is_public: boolean | null
+  total_count: number
+}
+
+// ───────── 일정 투표 · 예비 인원 ─────────
+export type PollStatus = 'OPEN' | 'CLOSED' | 'CONFIRMED'
+export type PollAnswer = 'YES' | 'MAYBE' | 'NO'
+export interface SchedulePoll {
+  id: string
+  party_id: string
+  title: string
+  note: string | null
+  status: PollStatus
+  schedule_id: string | null
+  confirmed_option: string | null
+  created_at: string
+}
+export interface PollOption { id: string; poll_id: string; start_at: string; end_at: string }
+export interface PollVote { option_id: string; poll_id: string; user_id: string; answer: PollAnswer }
+export interface PartyReserve {
+  id: string
+  party_id: string
+  user_id: string | null
+  display_name: string | null
+  job_codes: string[]
+  note: string | null
+}
+
+export type LootSlot = 'WEAPON' | 'HEAD' | 'BODY' | 'HANDS' | 'LEGS' | 'FEET' | 'EARRING' | 'NECKLACE' | 'BRACELET' | 'RING' | 'MATERIAL' | 'TOKEN' | 'OTHER'
+
+export interface LootRecord {
+  id: string
+  party_id: string
+  raid_progress_id: string | null
+  floor: number | null
+  item_name: string
+  slot: LootSlot
+  recipient_user_id: string | null
+  recipient_name: string
+  obtained_on: string
+  note: string | null
+  created_at: string
+}
+
+export interface SharedRoster {
+  party_name: string
+  title: string
+  content_type: PartyType
+  start_at: string
+  end_at: string
+  cancelled: boolean
+  expires_at: string
+  assignments: Array<{ position: string; label: string; kind: PositionKind; name: string | null; job: string | null; job_name: string | null; job_role: JobRole | null; icon_url: string | null; is_substitute: boolean }>
 }

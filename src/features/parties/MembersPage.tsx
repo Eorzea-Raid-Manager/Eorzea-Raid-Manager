@@ -16,6 +16,7 @@ import type { PartyInvite, PartyMember, PartyRole } from '@/types/db'
 import {
   useCreateInvite, useDecideRequest, useInvites, useJobs, useJoinRequests, useRemoveMember, useRevokeInvite, useSetMemberRole,
 } from './api'
+import { ReservesPanel } from './ReservesPanel'
 import { usePartyContext } from './PartyContext'
 
 export function MembersPage() {
@@ -77,6 +78,8 @@ export function MembersPage() {
           })}
         </ul>
       </section>
+
+      <ReservesPanel />
 
       {canManage && <JoinRequests partyId={party.id} />}
       {canManage && <Invites partyId={party.id} archived={Boolean(party.archived_at)} />}

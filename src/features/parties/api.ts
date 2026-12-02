@@ -279,6 +279,18 @@ export function useArchiveParty(partyId: string, userId: string) {
   return useAction(() => rpc('archive_party', { p_party: partyId }), () => [keys.parties(userId), keys.party(partyId)])
 }
 
+export function useUnarchiveParty(partyId: string, userId: string) {
+  return useAction(() => rpc('unarchive_party', { p_party: partyId }), () => [keys.parties(userId), keys.party(partyId)])
+}
+
+export function useRequestPartyDeletion(partyId: string, userId: string) {
+  return useAction((confirm: string) => rpc<string>('request_party_deletion', { p_party: partyId, p_confirm: confirm }), () => [keys.parties(userId), keys.party(partyId)])
+}
+
+export function useCancelPartyDeletion(partyId: string, userId: string) {
+  return useAction(() => rpc('cancel_party_deletion', { p_party: partyId }), () => [keys.parties(userId), keys.party(partyId)])
+}
+
 // ───────── 초대 링크로 가입 ─────────
 export function useInvitePreview(token: string) {
   return useQuery({

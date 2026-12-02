@@ -3,12 +3,13 @@ import { Navigate, useNavigate } from 'react-router'
 import { ErrorNotice, LoadingBlock } from '@/components/common/States'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
-import { Checkbox, SelectInput } from '@/components/ui/Fields'
+import { Checkbox, SelectInput, TextInput } from '@/components/ui/Fields'
 import { useToast } from '@/components/ui/Toast'
 import { toUserMessage } from '@/lib/errors'
+import { formatSeoul } from '@/lib/time'
 import { FEATURE_KEYS, FEATURE_LABEL } from '@/lib/labels'
 import type { FeatureKey } from '@/types/db'
-import { useArchiveParty, useJobs, useSetPermissions, useTimeSlots, useTransferOwnership, useUpdateParty } from './api'
+import { useArchiveParty, useCancelPartyDeletion, useJobs, useRequestPartyDeletion, useUnarchiveParty, useSetPermissions, useTimeSlots, useTransferOwnership, useUpdateParty } from './api'
 import { usePartyContext } from './PartyContext'
 import { PartyForm } from './PartyForm'
 import type { PartyFormValues } from './schemas'
@@ -23,11 +24,15 @@ export function SettingsPage() {
   const setPerms = useSetPermissions(party.id)
   const transfer = useTransferOwnership(party.id, userId)
   const archive = useArchiveParty(party.id, userId)
+  const unarchive = useUnarchiveParty(party.id, userId)
+  const requestDelete = useRequestPartyDeletion(party.id, userId)
+  const cancelDelete = useCancelPartyDeletion(party.id, userId)
+  const [typedName, setTypedName] = useState('')
 
   const [perms, setPermsState] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(FEATURE_KEYS.map((k) => [k, permissions[k] === true])))
   const [newOwner, setNewOwner] = useState('')
-  const [confirm, setConfirm] = useState<'transfer' | 'archive' | null>(null)
+  const [confirm, setConfirm] = useState<'transfer' | 'archive' | 'delete' | null>(null)
 
   // 설정은 공대장만 볼 수 있어요. (서버의 RLS도 같은 규칙입니다)
   if (myRole !== 'OWNER') return <Navigate to={`/parties/${party.id}`} replace />
@@ -87,9 +92,44 @@ export function SettingsPage() {
 
       <section aria-labelledby="archive" className="border-t border-elevated pt-8">
         <h2 id="archive" className="text-lg font-bold">공대 보관</h2>
-        <p className="mt-1 text-sm text-muted">보관하면 설정 수정, 초대, 신규 가입이 막혀요. 기록은 삭제되지 않아요.</p>
-        <div className="mt-4"><Button variant="danger" disabled={Boolean(party.archived_at)} onClick={() => setConfirm('archive')}>공대 보관</Button></div>
+        <p className="mt-1 text-sm text-muted">보관하면 설정 수정, 초대, 신규 가입이 막혀요. 기록은 삭제되지 않고, 언제든 다시 풀 수 있어요.</p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <span className={party.archived_at ? 'text-sm text-warn' : 'text-sm text-muted'}>{party.archived_at ? '지금 보관 중이에요' : '지금은 보관하지 않아요'}</span>
+          {party.archived_at ? (
+            <Button variant="secondary" disabled={Boolean(party.deletion_scheduled_at)} loading={unarchive.isPending}
+              onClick={async () => { try { await unarchive.mutateAsync(undefined); toast.success('보관을 해제했어요.') } catch (e) { toast.error(toUserMessage(e)) } }}>보관 해제</Button>
+          ) : (
+            <Button variant="danger" onClick={() => setConfirm('archive')}>공대 보관</Button>
+          )}
+        </div>
       </section>
+
+      <section aria-labelledby="delete" className="border-t border-elevated pt-8">
+        <h2 id="delete" className="text-lg font-bold">공대 삭제</h2>
+        {party.deletion_scheduled_at ? (
+          <>
+            <p className="mt-1 text-sm leading-relaxed text-warn">{formatSeoul(party.deletion_scheduled_at, 'M월 d일 HH:mm')}에 삭제될 예정이에요. 그때까지는 읽기 전용이고, 취소하면 원래대로 돌아와요.</p>
+            <div className="mt-4"><Button variant="secondary" loading={cancelDelete.isPending}
+              onClick={async () => { try { await cancelDelete.mutateAsync(undefined); toast.success('삭제를 취소했어요.') } catch (e) { toast.error(toUserMessage(e)) } }}>삭제 취소</Button></div>
+          </>
+        ) : (
+          <>
+            <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted">삭제를 요청하면 3일 동안 공대가 읽기 전용으로 바뀌고 공대원에게 알림이 가요. 그 안에 취소할 수 있고, 3일이 지나면 일정·로스터·레이드·공지 등 모든 기록이 영구 삭제돼요.</p>
+            <div className="mt-4"><Button variant="danger" onClick={() => { setTypedName(''); setConfirm('delete') }}>공대 삭제 예약</Button></div>
+          </>
+        )}
+      </section>
+
+      <ConfirmDialog open={confirm === 'delete'} danger title="공대 삭제를 예약할까요?" confirmLabel="삭제 예약" loading={requestDelete.isPending}
+        confirmDisabled={typedName.trim() !== party.name}
+        onCancel={() => setConfirm(null)}
+        onConfirm={async () => {
+          try { await requestDelete.mutateAsync(typedName); toast.success('3일 뒤 삭제로 예약했어요.'); setConfirm(null) }
+          catch (e) { toast.error(toUserMessage(e)) }
+        }}>
+        <p className="mb-3">3일 뒤 모든 기록이 영구 삭제돼요. 확인을 위해 공대 이름 <b className="text-ink">{party.name}</b> 을(를) 입력해 주세요.</p>
+        <TextInput label="공대 이름" value={typedName} onChange={(e) => setTypedName(e.target.value)} autoComplete="off" />
+      </ConfirmDialog>
 
       <ConfirmDialog open={confirm === 'transfer'} title="공대장을 위임할까요?" confirmLabel="위임" loading={transfer.isPending}
         onCancel={() => setConfirm(null)}

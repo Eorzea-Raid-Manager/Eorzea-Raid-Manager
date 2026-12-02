@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router'
 import { PageHeader } from '@/components/common/PageHeader'
 import { EmptyState, ErrorNotice, LoadingBlock } from '@/components/common/States'
 import { Button } from '@/components/ui/Button'
+import { CalendarSubscribe } from '@/features/calendar/CalendarSubscribe'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { GroupedList, MonthGrid } from '@/features/schedules/ScheduleViews'
 import { useMyAttendance, useMySchedules } from '@/features/schedules/api'
@@ -46,6 +47,7 @@ export function MyCalendarPage() {
               : <GroupedList items={dayItems} conflicts={conflicts} myStatus={myStatus} showParty />}
           </>
         )}
+      <CalendarSubscribe />
     </div>
   )
 }

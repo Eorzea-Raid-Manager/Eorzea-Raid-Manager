@@ -59,3 +59,13 @@ SPA라서 `/parties/...` 같은 주소로 직접 들어와도 `index.html`이 �
 - 공개 공대 검색의 요청 횟수 제한(Edge Function)은 아직 없어요.
 - 신고를 처리하는 관리자 화면, 긴급 사유의 임시 숨김, 제재 기능은 아직 없어요.
 - 탈퇴·계정 삭제 시 데이터 보관 정책(정책 문서 5장)은 코드로 구현되지 않았어요.
+
+## 추가 설정 (2026-12)
+- Vercel 환경 변수 `VITE_CONTACT_EMAIL`(개인정보 문의 메일), 선택으로 `VITE_OPERATOR_NAME` 추가 후 재배포
+- 직업 아이콘은 `https://v2.xivapi.com`에서 불러오므로 CSP `img-src`에 허용해 두었음 (vercel.json, public/_headers)
+- 마이그레이션은 SQL Editor에서 번호 순서대로 한 개씩 실행 (setup-all.sql은 최초 1회용)
+- 계정 정지는 이미 발급된 로그인 토큰이 만료(최대 1시간)된 뒤 완전히 적용됨
+- 마이그레이션 21번(데이터 보관): pg_cron이 있으면 매일 03:17 KST에 자동 등록. 없으면 `select public.run_retention()`을 service_role로 하루 한 번 호출
+- 마이그레이션 22번(알림 추가·초대 미리보기·캘린더 구독): `api/` 폴더의 Vercel 함수 2개가 함께 배포됨. `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` 환경 변수를 그대로 사용 (service_role 키는 쓰지 않음)
+  - 초대 링크: 미리보기 봇(디스코드·카카오톡 등)이 `/invite/<토큰>`을 열면 `api/invite-og`가 응답
+  - 캘린더 구독: `/cal/<토큰>.ics` → `api/calendar`

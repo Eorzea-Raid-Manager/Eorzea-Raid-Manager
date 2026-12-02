@@ -1,9 +1,28 @@
 # Eorzea Raid Manager
 
-FFXIV 레이드 공대 통합 관리 플랫폼 (서비스명은 가제). 계획 문서는 [`docs/`](docs)에 있습니다.
+파이널판타지 14 레이드 공대를 위한 운영 도구입니다. 흩어지기 쉬운 일정 조율, 참석 확인, 고정 로스터, 트라이 기록을 한 곳에서 관리합니다. 화면은 한국어, 시간은 서울(KST) 기준입니다.
+
+- 배포: Vercel (주소는 프로젝트 설정에서 확인)
+- 문의: ybs8624@naver.com · 게임 안 서늬@톤베리
+
+## 기능
+
+| 영역 | 내용 |
+|---|---|
+| 공대 | 만들기, 초대 링크, 가입 신청·승인, 역할(공대장/부공대장/공대원)과 기능별 권한, 공개 공대 찾기 |
+| 일정 | 월간 캘린더, 반복 일정, 참석 응답(부분 참석 포함), 일정 후보 투표 후 확정, `.ics` 내보내기 |
+| 로스터 | 끌어서 배치, 대타·외부 대타 후보 추천, 지난 일정 복사, 편성 템플릿, 읽기 전용 공유 링크 |
+| 레이드 | 진행 현황, 트라이 기록, 층별 공략 메모, 장비 분배 기록 |
+| 소통 | 공지, 알림 센터, 디스코드 웹훅 알림과 참석 리마인더 |
+| 운영 | 신고 처리, 계정 정지, 가입자 관리(관리자 페이지), 변경 기록 |
+| 계정 | 직접 탈퇴, 이용약관·개인정보처리방침 |
+| 공대 관리 | 보관 켜기/끄기, 3일 유예 후 삭제(그 안에 취소 가능) |
 
 ## 기술 스택
-React · TypeScript · Vite · Tailwind CSS · React Router · TanStack Query · React Hook Form · Zod · Supabase
+
+React 19 · TypeScript · Vite · Tailwind CSS v4 · React Router · TanStack Query · React Hook Form · Zod · Supabase(PostgreSQL, Auth, Storage, Edge Functions)
+
+권한은 화면이 아니라 데이터베이스가 지킵니다. 모든 테이블은 RLS로 기본 차단되어 있고, 쓰기는 권한을 검사하는 RPC(`security definer`) 함수로만 가능합니다. 이 규칙은 `supabase/tests`의 테스트가 계속 검증합니다.
 
 ## 시작하기
 
@@ -13,24 +32,43 @@ cp .env.example .env.local   # 윈도우: copy .env.example .env.local
 npm run dev
 ```
 
-`.env.local` 에는 Supabase 대시보드 → Project Settings → API 의 값을 넣습니다.
-
 | 변수 | 설명 |
 |---|---|
-| `VITE_SUPABASE_URL` | 프로젝트 URL |
-| `VITE_SUPABASE_ANON_KEY` | anon(public) 키. 공개되어도 안전하며 접근 제어는 RLS가 담당 |
-| `VITE_APP_NAME` | 서비스 이름 (한 곳에서 변경) |
+| `VITE_SUPABASE_URL` | Supabase 프로젝트 URL |
+| `VITE_SUPABASE_ANON_KEY` | anon(public) 키. 공개돼도 안전하며 접근 제어는 RLS가 담당 |
+| `VITE_APP_NAME` | 서비스 이름 |
+| `VITE_OPERATOR_NAME` | 약관·방침에 표시할 운영자 이름 (기본값 있음) |
+| `VITE_CONTACT_EMAIL` | 문의 이메일 (기본값 `ybs8624@naver.com`) |
+| `VITE_CONTACT_INGAME` | 게임 안 문의처 (기본값 `서늬@톤베리`) |
 
-> `service_role` 키와 디스코드 웹훅 URL은 절대 `VITE_` 변수로 두지 않습니다.
+> `service_role` 키와 디스코드 웹훅 주소는 절대 `VITE_` 변수로 두지 않습니다. Edge Function 시크릿으로만 설정합니다.
 
-## 데이터베이스 설정
+## 데이터베이스
 
-`supabase/migrations/` 의 SQL을 번호 순서대로 적용합니다. (`0007_storage_avatars.sql`은 Supabase Storage가 있어야 하므로 Supabase에서만 실행)
+`supabase/migrations/`의 SQL을 번호 순서대로 적용합니다.
 
-- **Supabase CLI 사용 시**: `supabase link --project-ref <ref>` → `supabase db push`
-- **대시보드 사용 시**: SQL Editor에 파일 내용을 순서대로 붙여넣어 실행
+- Supabase CLI: `supabase link --project-ref <ref>` → `supabase db push`
+- 대시보드: SQL Editor에 파일을 **한 개씩, 번호 순서대로** 붙여넣어 실행
+- `supabase/setup-all.sql`은 빈 프로젝트에 처음 한 번만 쓰는 통합본입니다. 이미 적용한 프로젝트에는 다시 실행하지 마세요.
 
-Authentication → URL Configuration 에서 Site URL을 개발 주소(`http://localhost:5173`)로, Redirect URLs에 `http://localhost:5173/**` 를 추가해야 이메일 인증·비밀번호 재설정 링크가 동작합니다.
+적용 후 확인할 것:
+
+1. Authentication → URL Configuration에 배포 주소와 `http://localhost:5173/**` 등록 (이메일 인증·비밀번호 재설정 링크)
+2. 관리자 지정: `insert into public.platform_admins (user_id) values ('<내 user id>');` (SQL로만 가능)
+3. 디스코드 알림을 쓸 경우 [`docs/06-discord-setup.md`](docs/06-discord-setup.md)
+
+### 데이터 보관과 자동 정리
+
+운영 정책 5장의 보관 기간을 `public.run_retention()` 함수가 하루 한 번 처리합니다. (마이그레이션 21번이 pg_cron을 지원하는 프로젝트에서는 매일 03:17 KST에 자동 등록합니다.)
+
+| 대상 | 규칙 |
+|---|---|
+| 삭제 예약된 공대 | 요청 3일 후 영구 삭제 (공대장이 취소 가능) |
+| 신고 기록 | 처리 완료 1년 후 삭제. `platform_reports.retention_hold = true`면 보관 연장 |
+| 삭제한 공지 | 30일간 숨김 상태로 두었다가 완전 삭제 |
+| 탈퇴한 사용자의 참석 기록 | 계정 연결을 끊고 익명으로 통계에만 남김 |
+
+pg_cron을 쓸 수 없다면 Supabase 대시보드의 스케줄 기능이나 Edge Function으로 `select public.run_retention()`을 service_role 권한으로 매일 호출하세요.
 
 ## 명령어
 
@@ -41,10 +79,24 @@ Authentication → URL Configuration 에서 Site URL을 개발 주소(`http://lo
 | `npm run lint` | 린트 (oxlint) |
 | `npm test` | 단위 테스트 + DB 권한(RLS) 테스트 |
 
-DB 테스트는 PGlite(메모리 내 PostgreSQL)로 마이그레이션을 적용한 뒤 사용자 역할로 전환해 격리·권한·RPC를 검증합니다. Docker가 필요 없습니다.
+DB 테스트는 PGlite(메모리 내 PostgreSQL)에 마이그레이션을 적용한 뒤 사용자 역할로 전환해 격리·권한·RPC를 검증합니다. Docker가 필요 없습니다.
 
-## 진행 상황
-- Phase 1 (계정·공대·권한·RLS): 구현 완료
-- Phase 2 (대시보드·일정·반복·참석·로스터·템플릿): 구현 완료 — 마이그레이션 `0008`, `0009` 추가 적용 필요
-- Phase 3 (레이드 진행·공지·통계·.ics·알림 센터·공대 찾기·신고·디스코드·리마인더): 구현 완료 — 마이그레이션 `0011`~`0014` 추가 적용 필요. 디스코드 전송은 Edge Function 배포가 필요해요: [`docs/06-discord-setup.md`](docs/06-discord-setup.md)
-- Phase 4 (보안 점검·감사 로그 화면·번들 분할·모바일 점검·배포 설정): 구현 완료 — 마이그레이션 `0015` 추가 적용 필요. 배포 방법은 [`docs/07-deploy.md`](docs/07-deploy.md)
+## 배포
+
+Vercel에 저장소를 연결하고 환경 변수를 등록합니다. 보안 헤더(CSP 등)는 `vercel.json`에 있습니다. 직업 아이콘은 `v2.xivapi.com`에서 불러오므로 CSP의 `img-src`에 허용되어 있습니다. 자세한 절차는 [`docs/07-deploy.md`](docs/07-deploy.md)를 보세요.
+
+## 폴더
+
+```
+src/features/   기능별 화면과 API (parties, schedules, raid, loot, polls, share, admin ...)
+src/lib/        시간·권한·라벨·오류 문구 같은 공용 로직
+supabase/       migrations(스키마·RLS·RPC), tests(권한 테스트), functions(Edge Function)
+docs/           기획·DB·화면·운영 정책·배포 문서
+```
+
+## 알아 둘 점
+
+- 이용약관과 개인정보처리방침은 개발 기준 초안입니다. 공개 서비스로 운영하기 전에 검토하세요.
+- 직업 아이콘 이미지는 게임 개발사의 저작물이며 외부 주소를 링크로만 사용합니다. 이미지가 열리지 않으면 직업 약어로 대신 표시됩니다.
+- 계정 정지는 이미 발급된 로그인 토큰이 만료되는 최대 1시간 뒤에 완전히 적용됩니다.
+- 비공식 팬 프로젝트이며 SQUARE ENIX와 무관합니다.
