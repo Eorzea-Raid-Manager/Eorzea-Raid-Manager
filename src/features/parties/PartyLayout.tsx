@@ -4,6 +4,7 @@ import { ErrorNotice, LoadingBlock } from '@/components/common/States'
 import { Badge } from '@/components/ui/Badge'
 import { buttonClass } from '@/components/ui/Button'
 import { useAuth } from '@/features/auth/AuthProvider'
+import { can } from '@/lib/permissions'
 import { PARTY_TYPE_LABEL, ROLE_LABEL } from '@/lib/labels'
 import { cn } from '@/lib/utils'
 import { useMembers, useParty, usePermissions } from './api'
@@ -45,10 +46,14 @@ export function PartyLayout() {
       <PageHeader title={party.data.name}
         description={`${PARTY_TYPE_LABEL[party.data.type]} · ${members.data?.length ?? 0}/${party.data.max_members}명`}
         actions={<><Badge tone={me.role === 'OWNER' ? 'gold' : 'muted'}>{ROLE_LABEL[me.role]}</Badge>{party.data.archived_at && <Badge tone="warn">보관됨</Badge>}</>} />
-      <nav aria-label="공대 메뉴" className="-mt-2 flex gap-5 border-b border-elevated">
+      <nav aria-label="공대 메뉴" className="-mt-2 flex gap-5 overflow-x-auto border-b border-elevated whitespace-nowrap">
         <NavLink to={`/parties/${partyId}`} end className={tab}>개요</NavLink>
         <NavLink to={`/parties/${partyId}/schedules`} className={tab}>일정</NavLink>
+        <NavLink to={`/parties/${partyId}/raids`} className={tab}>레이드</NavLink>
+        <NavLink to={`/parties/${partyId}/announcements`} className={tab}>공지</NavLink>
+        <NavLink to={`/parties/${partyId}/stats`} className={tab}>통계</NavLink>
         <NavLink to={`/parties/${partyId}/members`} className={tab}>공대원</NavLink>
+        {can(me.role, permissions.data, 'DISCORD_NOTIFY') && <NavLink to={`/parties/${partyId}/discord`} className={tab}>디스코드</NavLink>}
         {me.role === 'OWNER' && <NavLink to={`/parties/${partyId}/settings`} className={tab}>설정</NavLink>}
       </nav>
       <Outlet context={context} />

@@ -7,6 +7,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { TextInput } from '@/components/ui/Fields'
 import { useToast } from '@/components/ui/Toast'
 import { usePartyContext } from '@/features/parties/PartyContext'
+import { buildIcs, downloadIcs } from '@/lib/ics'
 import { toUserMessage } from '@/lib/errors'
 import { PARTY_TYPE_LABEL, SCHEDULE_ACTION_LABEL } from '@/lib/labels'
 import { can } from '@/lib/permissions'
@@ -42,6 +43,11 @@ function Detail({ schedule }: { schedule: Schedule }) {
   const canRoster = can(myRole, permissions, 'ROSTER_EDIT') && !archived
   const canAttend = can(myRole, permissions, 'ATTENDANCE_MANAGE') && !archived
 
+  const exportIcs = () => downloadIcs(schedule.title, buildIcs([{
+    id: schedule.id, title: schedule.title, start: schedule.start_at, end: schedule.end_at,
+    description: [schedule.goal, schedule.description].filter(Boolean).join('\n') || null, cancelled: schedule.is_cancelled,
+  }], party.name))
+
   const setCancelled = useSetCancelled(party.id, schedule.id)
   const del = useDeleteSchedule(party.id, schedule.id)
   const copy = useCopySchedule(party.id, schedule.id)
@@ -76,16 +82,19 @@ function Detail({ schedule }: { schedule: Schedule }) {
             </h2>
             {schedule.is_cancelled && schedule.cancel_reason && <p className="mt-1 text-sm text-danger">취소 사유: {schedule.cancel_reason}</p>}
           </div>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="secondary" onClick={exportIcs}>캘린더 파일(.ics)</Button>
           {canEdit && (
-            <div className="flex flex-wrap gap-2">
+            <>
               <Link to={`${base}/${schedule.id}/edit`} className={buttonClass('secondary', 'sm')}>수정</Link>
               <Button size="sm" variant="secondary" onClick={() => setDialog('copy')}>복사</Button>
               {schedule.is_cancelled
                 ? <Button size="sm" variant="secondary" loading={setCancelled.isPending} onClick={() => run(() => setCancelled.mutateAsync({ cancelled: false }), '취소를 해제했어요.')}>취소 해제</Button>
                 : <Button size="sm" variant="secondary" onClick={() => { setReason(''); setDialog('cancel') }}>취소</Button>}
               <Button size="sm" variant="danger" onClick={() => { setScope('THIS'); setDialog('delete') }}>삭제</Button>
-            </div>
+            </>
           )}
+          </div>
         </div>
 
         <dl className="grid max-w-3xl gap-x-8 sm:grid-cols-[7rem_1fr]">

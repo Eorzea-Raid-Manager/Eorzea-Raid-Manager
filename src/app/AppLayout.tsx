@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router'
 import { Avatar } from '@/components/common/Avatar'
 import { useAuth } from '@/features/auth/AuthProvider'
+import { useUnreadCount } from '@/features/notifications/api'
 import { useProfile } from '@/features/profile/api'
 import { APP_NAME } from '@/lib/config'
 import { supabase } from '@/lib/supabase'
@@ -14,6 +15,7 @@ const link = ({ isActive }: { isActive: boolean }) =>
 export function AppLayout() {
   const { user } = useAuth()
   const profile = useProfile(user!.id)
+  const unread = useUnreadCount().data ?? 0
   const nickname = profile.data?.nickname ?? user?.email ?? ''
 
   return (
@@ -28,6 +30,10 @@ export function AppLayout() {
             <NavLink to="/" end className={link}>대시보드</NavLink>
             <NavLink to="/calendar" className={link}>내 캘린더</NavLink>
             <NavLink to="/parties" className={link}>내 공대</NavLink>
+            <NavLink to="/discover" className={link}>공대 찾기</NavLink>
+            <NavLink to="/notifications" className={link}>
+              알림{unread > 0 && <span className="ml-1.5 rounded-sm border border-gold px-1.5 text-xs text-gold" aria-label={`안 읽은 알림 ${unread}개`}>{unread > 99 ? '99+' : unread}</span>}
+            </NavLink>
             <NavLink to="/me" className={link}>프로필</NavLink>
             <NavLink to="/account" className={link}>계정 설정</NavLink>
           </nav>

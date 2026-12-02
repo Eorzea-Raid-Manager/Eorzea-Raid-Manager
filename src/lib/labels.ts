@@ -71,3 +71,16 @@ export const SCHEDULE_ACTION_LABEL: Record<string, string> = {
   'roster.copy': '로스터 복사',
   'roster.template': '템플릿 적용',
 }
+
+export const RAID_STATUS_LABEL = { NOT_STARTED: '시작 전', PROGRESS: '진행 중', CLEAR: '클리어' } as const
+export const RAID_STATUS_TONE = { NOT_STARTED: 'muted', PROGRESS: 'gold', CLEAR: 'ok' } as const
+
+export const REPORT_REASON_LABEL = {
+  ABUSE: '욕설·비하·혐오 표현',
+  SPAM_AD: '광고·스팸',
+  IMPERSONATION: '사칭',
+  PRIVACY: '개인정보 노출',
+  SCAM: '사기·외부 유도',
+  FAKE_ATTENDANCE: '허위 출석·부정 이용',
+  OTHER: '기타',
+} as const

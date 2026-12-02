@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { EmptyState, ErrorNotice, LoadingBlock } from '@/components/common/States'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { usePartyContext } from '@/features/parties/PartyContext'
+import { buildIcs, downloadIcs } from '@/lib/ics'
 import { can } from '@/lib/permissions'
 import { addDays, addMonths, dayKey, dayRange, findConflicts, monthGrid, monthStartKey, startOfWeekKey, todayKey } from '@/lib/schedule'
 import { formatSeoul } from '@/lib/time'
@@ -65,7 +66,13 @@ export function SchedulePage() {
               className={cn('min-h-9 cursor-pointer rounded-md border px-3 text-sm', view === v ? 'border-gold text-gold' : 'border-elevated text-muted hover:text-ink')}>{label}</button>
           ))}
         </div>
+        <div className="flex gap-2">
+          <Button size="sm" variant="secondary" disabled={items.length === 0} onClick={() => downloadIcs(`${party.name}-일정`, buildIcs(
+            items.map((s) => ({ id: s.id, title: s.title, start: s.start_at, end: s.end_at, description: s.goal, cancelled: s.is_cancelled })), party.name))}>
+            .ics 내보내기
+          </Button>
         {canEdit && <Link to={`/parties/${party.id}/schedules/new${view === 'day' || view === 'month' ? `?d=${anchor}` : ''}`} className={buttonClass('primary', 'sm')}>일정 등록</Link>}
+        </div>
       </div>
 
       <div className="flex items-center justify-between gap-3">
