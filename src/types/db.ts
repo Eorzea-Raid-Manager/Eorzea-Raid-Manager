@@ -109,3 +109,91 @@ export interface InvitePreview {
   valid: boolean
   reason: InviteReason | null
 }
+
+// ───────── Phase 2: 일정 · 참석 · 로스터 ─────────
+export type RecurrenceRule = 'WEEKLY' | 'BIWEEKLY'
+export type AttendanceStatus = 'AVAILABLE' | 'PARTIAL' | 'UNAVAILABLE' | 'PENDING'
+export type PositionKind = 'TANK' | 'HEALER' | 'DPS'
+
+export interface Schedule {
+  id: string
+  party_id: string
+  recurrence_id: string | null
+  original_start_at: string | null
+  title: string
+  content_type: PartyType
+  start_at: string
+  end_at: string
+  goal: string | null
+  description: string | null
+  reference_url: string | null
+  attendance_deadline: string | null
+  is_cancelled: boolean
+  cancel_reason: string | null
+  created_by: string | null
+  created_at: string
+}
+
+/** 개인 통합 캘린더용: 공대 이름을 함께 불러온 일정 */
+export type ScheduleWithParty = Schedule & { parties: Pick<Party, 'id' | 'name'> | null }
+
+export interface Attendance {
+  schedule_id: string
+  user_id: string
+  party_id: string
+  status: AttendanceStatus
+  expected_arrival_at: string | null
+  expected_leave_at: string | null
+  reason: string | null
+  responded_at: string | null
+}
+
+export interface AttendanceHistory {
+  id: string
+  user_id: string
+  from_status: AttendanceStatus
+  to_status: AttendanceStatus
+  changed_by: string | null
+  changed_at: string
+}
+
+export interface ScheduleHistoryRow {
+  id: string
+  actor_id: string | null
+  action: string
+  detail: Record<string, unknown> | null
+  created_at: string
+}
+
+export interface RosterPosition {
+  code: string
+  kind: PositionKind
+  label_ko: string
+  sort_order: number
+}
+
+export interface RosterAssignment {
+  schedule_id: string
+  position_code: string
+  member_user_id: string | null
+  job_code: string | null
+  is_substitute: boolean
+  substitute_name: string | null
+}
+
+/** 로스터 편집 화면과 RPC가 주고받는 한 자리 */
+export interface RosterDraftItem {
+  position_code: string
+  member_user_id: string | null
+  job_code: string | null
+  is_substitute: boolean
+  substitute_name: string | null
+}
+
+export interface PartyTemplate {
+  id: string
+  party_id: string
+  name: string
+  roster_snapshot: RosterDraftItem[]
+  created_at: string
+}

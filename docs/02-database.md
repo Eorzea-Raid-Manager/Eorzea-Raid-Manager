@@ -82,3 +82,18 @@
 - 공개 공대 검색은 `parties`를 직접 열지 않고 Phase 3에서 필요한 컬럼만 돌려주는 RPC로 제공합니다. (디스코드 링크·공대원 정보 보호)
 - 공대 보관(`archived_at`) 후에는 설정 수정, 초대 생성, 신규 가입이 서버에서 막힙니다.
 
+## Phase 2 구현 현황
+| 파일 | 내용 |
+|---|---|
+| `…0008_schedules.sql` | `schedule_recurrences`, `schedules`, `schedule_attendance`, `schedule_attendance_history`, `schedule_history` + 일정·반복·참석 RPC |
+| `…0009_roster.sql` | `roster_positions`(8자리 시드), `roster_assignments`, `party_templates` + 로스터·템플릿·일정 복사 RPC |
+
+설계 메모 (위 초기 설계와 달라진 점)
+- **반복 규칙**은 `WEEKLY`/`BIWEEKLY` 두 가지이고, "요일별"은 `weekdays`(ISO 1~7) 다중 선택으로 표현합니다. 요일·시각은 Asia/Seoul 기준으로 계산합니다.
+- 반복 일정은 **회차마다 `schedules` 행을 미리 만들어 둡니다**(처음 12주, 종료일이 있으면 그날까지, 최대 180일·200회). 한 회차만 고치면 그 행만 바뀌어 예외 분리가 따로 필요 없습니다. `extend_recurrence`로 12주씩 더 만들 수 있고, 삭제한 회차는 되살아나지 않습니다.
+- 반복 "이후 전체 수정"은 **날짜는 유지하고 제목·내용·시각·길이만** 바꿉니다.
+- `schedule_attendance`에 **행이 없으면 미응답(PENDING)** 입니다. 본인 응답은 마감 후·취소·종료된 일정에 막히고, 관리자(`ATTENDANCE_MANAGE`)는 마감 후에도 대신 지정할 수 있습니다. 상태가 바뀔 때만 `schedule_attendance_history`에 남습니다.
+- 일정 변경 이력용 `schedule_history`를 추가했습니다(공대원 모두 열람). 일정 삭제·반복 변경은 `audit_logs`에도 남습니다.
+- 로스터: 한 일정에서 한 사람은 한 자리에만. 공대원이 아닌 **외부 대타는 이름으로만** 기록(`substitute_name`). 템플릿은 로스터만 저장하며(공대당 20개), 적용 시 탈퇴한 공대원은 자리에서 빠지고 직업만 남습니다.
+- 대타 후보 제안은 서버가 아니라 화면(`src/lib/schedule.ts`)에서 계산합니다: 같은 역할 직업 보유자 중 불참자·배치된 사람 제외, 참석 응답 → 주직업 일치 순.
+- 일정·참석·로스터 테이블에도 클라이언트 직접 쓰기는 모두 막혀 있고, 내부 함수(`private.*`)는 클라이언트가 직접 호출할 수 없습니다.

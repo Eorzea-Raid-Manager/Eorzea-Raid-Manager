@@ -1,5 +1,6 @@
 // 서버·인증 오류를 사용자에게 보여줄 한국어 문장으로 바꿉니다.
 const MESSAGES: Array<[RegExp, string]> = [
+  [/database error saving new user/i, '계정을 만드는 중 서버 오류가 났어요. Supabase에 마이그레이션 SQL이 오류 없이 모두 적용됐는지 확인해 주세요.'],
   [/not authenticated/i, '로그인이 필요해요.'],
   [/owned party limit/i, '만들 수 있는 공대는 최대 10개예요.'],
   [/party is full/i, '공대 정원이 가득 찼어요.'],
@@ -20,6 +21,19 @@ const MESSAGES: Array<[RegExp, string]> = [
   [/invalid slot code/i, '존재하지 않는 활동 시간대예요.'],
   [/expires_hours/i, '초대 유효 시간은 1~720시간이어야 해요.'],
   [/max_uses/i, '사용 횟수 제한은 1~100 사이여야 해요.'],
+  [/attendance closed/i, '참석 응답이 마감된 일정이에요.'],
+  [/schedule cancelled/i, '취소된 일정이에요.'],
+  [/schedule ended/i, '이미 끝난 일정이에요.'],
+  [/invalid time range/i, '종료 시각은 시작 이후여야 하고, 일정은 최대 24시간까지예요.'],
+  [/deadline must be before start/i, '참석 마감은 일정 시작보다 앞이어야 해요.'],
+  [/invalid partial time/i, '부분 참석의 도착 시각은 퇴장 시각보다 앞이어야 해요.'],
+  [/invalid repeat end date/i, '반복 종료일은 시작일 이후 180일 이내여야 해요.'],
+  [/too many occurrences/i, '반복 일정이 너무 많아요. 기간을 줄여 주세요.'],
+  [/duplicate member/i, '한 사람을 두 자리에 배치할 수 없어요.'],
+  [/duplicate position/i, '같은 자리가 두 번 들어 있어요.'],
+  [/not a member/i, '공대원이 아닌 사람이에요.'],
+  [/template limit/i, '편성 템플릿은 공대당 20개까지 만들 수 있어요.'],
+  [/party_templates_party_id_name/i, '같은 이름의 템플릿이 이미 있어요.'],
   [/forbidden|permission denied|row-level security/i, '이 작업을 할 권한이 없어요.'],
   [/duplicate key|unique constraint/i, '이미 신청했거나 처리된 요청이에요.'],
   [/invalid login credentials/i, '이메일 또는 비밀번호가 맞지 않아요.'],
@@ -32,6 +46,8 @@ const MESSAGES: Array<[RegExp, string]> = [
 ]
 
 export function toUserMessage(error: unknown): string {
+  // 개발 중에는 원래 오류를 콘솔에서 볼 수 있게 합니다.
+  if (import.meta.env.DEV) console.error('[app error]', error)
   const raw =
     typeof error === 'string' ? error
     : error && typeof error === 'object' && 'message' in error ? String((error as { message: unknown }).message)

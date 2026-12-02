@@ -44,3 +44,30 @@ export const INVITE_REASON_LABEL: Record<InviteReason, string> = {
   RECRUIT_CLOSED: '지금은 모집하지 않는 공대예요.',
   FULL: '공대 정원이 가득 찼어요.',
 }
+
+import type { AttendanceStatus } from '@/types/db'
+
+export const ATTENDANCE_LABEL: Record<AttendanceStatus, string> = {
+  AVAILABLE: '참석',
+  PARTIAL: '부분 참석',
+  UNAVAILABLE: '불참',
+  PENDING: '미응답',
+}
+export const ATTENDANCE_TONE: Record<AttendanceStatus, 'ok' | 'warn' | 'danger' | 'muted'> = {
+  AVAILABLE: 'ok',
+  PARTIAL: 'warn',
+  UNAVAILABLE: 'danger',
+  PENDING: 'muted',
+}
+
+export const SCHEDULE_ACTION_LABEL: Record<string, string> = {
+  create: '일정 등록',
+  update: '일정 수정',
+  cancel: '일정 취소',
+  restore: '취소 해제',
+  'attendance.close': '참석 마감',
+  'attendance.reopen': '참석 마감 해제',
+  'roster.save': '로스터 저장',
+  'roster.copy': '로스터 복사',
+  'roster.template': '템플릿 적용',
+}

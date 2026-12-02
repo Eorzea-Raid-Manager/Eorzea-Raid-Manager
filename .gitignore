@@ -7,3 +7,18 @@ dist
 .DS_Store
 supabase/.temp
 supabase/.branches
+supabase/setup-all.sql
+
+# IDE (IntelliJ, VS Code)
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+
+# 로그·테스트 산출물
+*.log
+npm-debug.log*
+coverage
+
+# Claude 로컬 설정
+.claude/settings.local.json

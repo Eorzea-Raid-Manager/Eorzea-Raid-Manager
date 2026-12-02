@@ -48,3 +48,12 @@
 | Schedule.dc.html (스케줄 캘린더) | `/parties/:partyId/schedules` |
 | RaidDetail.dc.html (일정 상세·로스터) | `/schedules/:scheduleId`, `/roster` |
 | Mobile.dc.html (참석 응답) | `/schedules/:scheduleId/attendance` (모바일 뷰) |
+
+## Phase 2 구현 라우트
+| 화면 | 경로 | 비고 |
+|---|---|---|
+| 대시보드 | `/` | 2주 일정, 응답 필요, 시간 겹침 |
+| 내 캘린더 | `/calendar` | 모든 공대 일정, 공대 간 겹침 표시 |
+| 공대 일정 | `/parties/:partyId/schedules` | 월·주·일·목록, `?v=month&d=YYYY-MM-DD` |
+| 일정 등록·수정 | `/parties/:partyId/schedules/new`, `/:scheduleId/edit` | 반복 설정은 등록 때만 |
+| 일정 상세 | `/parties/:partyId/schedules/:scheduleId` | 참석·로스터·변경 이력 한 화면 (별도 `/roster`, `/attendance` 경로는 두지 않음) |
