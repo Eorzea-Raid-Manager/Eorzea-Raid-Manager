@@ -47,6 +47,7 @@ export function PartyLayout() {
         actions={<><Badge tone={me.role === 'OWNER' ? 'gold' : 'muted'}>{ROLE_LABEL[me.role]}</Badge>{party.data.archived_at && <Badge tone="warn">보관됨</Badge>}</>} />
       <nav aria-label="공대 메뉴" className="-mt-2 flex gap-5 border-b border-elevated">
         <NavLink to={`/parties/${partyId}`} end className={tab}>개요</NavLink>
+        <NavLink to={`/parties/${partyId}/schedules`} className={tab}>일정</NavLink>
         <NavLink to={`/parties/${partyId}/members`} className={tab}>공대원</NavLink>
         {me.role === 'OWNER' && <NavLink to={`/parties/${partyId}/settings`} className={tab}>설정</NavLink>}
       </nav>

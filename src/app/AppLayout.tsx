@@ -25,6 +25,8 @@ export function AppLayout() {
             <p className="text-xs text-muted">{APP_NAME}</p>
           </div>
           <nav aria-label="주 메뉴" className="flex gap-1 overflow-x-auto md:flex-col">
+            <NavLink to="/" end className={link}>대시보드</NavLink>
+            <NavLink to="/calendar" className={link}>내 캘린더</NavLink>
             <NavLink to="/parties" className={link}>내 공대</NavLink>
             <NavLink to="/me" className={link}>프로필</NavLink>
             <NavLink to="/account" className={link}>계정 설정</NavLink>
