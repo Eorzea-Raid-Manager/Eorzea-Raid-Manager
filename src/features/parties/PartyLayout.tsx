@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet, useParams } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router'
 import { PageHeader } from '@/components/common/PageHeader'
 import { ErrorNotice, LoadingBlock } from '@/components/common/States'
 import { Badge } from '@/components/ui/Badge'
@@ -14,6 +15,40 @@ import type { PartyContext } from './PartyContext'
 const tab = ({ isActive }: { isActive: boolean }) =>
   cn('-mb-px border-b-2 px-1 py-3 text-sm font-medium transition-colors',
     isActive ? 'border-gold text-ink' : 'border-transparent text-muted hover:text-ink')
+
+/** 자주 쓰지 않는 메뉴를 한 곳에 모읍니다. 하위 화면에 있으면 버튼이 강조되고, 화면을 옮기면 닫혀요. */
+function MoreMenu({ items }: { items: { to: string; label: string }[] }) {
+  const [open, setOpen] = useState(false)
+  const { pathname } = useLocation()
+  const ref = useRef<HTMLDivElement>(null)
+  const active = items.some((i) => pathname === i.to || pathname.startsWith(`${i.to}/`))
+  useEffect(() => setOpen(false), [pathname])
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [open])
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}
+        className={cn('-mb-px cursor-pointer border-b-2 px-1 py-3 text-sm font-medium transition-colors', active ? 'border-gold text-ink' : 'border-transparent text-muted hover:text-ink')}>
+        더보기 <span aria-hidden>{open ? '▴' : '▾'}</span>
+      </button>
+      {open && (
+        <ul className="absolute top-full right-0 z-20 mt-1 min-w-36 border border-elevated bg-surface py-1 shadow-lg">
+          {items.map((i) => (
+            <li key={i.to}>
+              <NavLink to={i.to} className={({ isActive }) => cn('block px-4 py-2.5 text-sm', isActive ? 'text-gold' : 'text-ink hover:bg-elevated')}>{i.label}</NavLink>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
 
 /** 공대 하나를 보는 화면의 공통 틀: 공대 정보를 한 번만 불러와 하위 화면에 넘깁니다. */
 export function PartyLayout() {
@@ -53,18 +88,19 @@ export function PartyLayout() {
           {me.role === 'OWNER' ? ' 설정에서 취소할 수 있어요.' : ' 공대장이 취소하지 않으면 모든 기록이 사라져요.'}
         </p>
       )}
-      <nav aria-label="공대 메뉴" className="-mt-2 flex gap-5 overflow-x-auto border-b border-elevated whitespace-nowrap">
+      <nav aria-label="공대 메뉴" className="-mt-2 flex items-center gap-5 border-b border-elevated whitespace-nowrap">
         <NavLink to={`/parties/${partyId}`} end className={tab}>개요</NavLink>
         <NavLink to={`/parties/${partyId}/schedules`} className={tab}>일정</NavLink>
-        <NavLink to={`/parties/${partyId}/polls`} className={tab}>투표</NavLink>
         <NavLink to={`/parties/${partyId}/raids`} className={tab}>레이드</NavLink>
-        <NavLink to={`/parties/${partyId}/loot`} className={tab}>분배</NavLink>
         <NavLink to={`/parties/${partyId}/announcements`} className={tab}>공지</NavLink>
-        <NavLink to={`/parties/${partyId}/stats`} className={tab}>통계</NavLink>
         <NavLink to={`/parties/${partyId}/members`} className={tab}>공대원</NavLink>
-        {can(me.role, permissions.data, 'DISCORD_NOTIFY') && <NavLink to={`/parties/${partyId}/discord`} className={tab}>디스코드</NavLink>}
-        {me.role === 'OWNER' && <NavLink to={`/parties/${partyId}/audit`} className={tab}>변경 기록</NavLink>}
-        {me.role === 'OWNER' && <NavLink to={`/parties/${partyId}/settings`} className={tab}>설정</NavLink>}
+        <MoreMenu items={[
+          { to: `/parties/${partyId}/polls`, label: '투표' },
+          { to: `/parties/${partyId}/loot`, label: '분배' },
+          { to: `/parties/${partyId}/stats`, label: '통계' },
+          ...(can(me.role, permissions.data, 'DISCORD_NOTIFY') ? [{ to: `/parties/${partyId}/discord`, label: '디스코드' }] : []),
+          ...(me.role === 'OWNER' ? [{ to: `/parties/${partyId}/audit`, label: '변경 기록' }, { to: `/parties/${partyId}/settings`, label: '설정' }] : []),
+        ]} />
       </nav>
       <Outlet context={context} />
     </div>

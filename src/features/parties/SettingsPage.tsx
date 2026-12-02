@@ -54,7 +54,7 @@ export function SettingsPage() {
         <PartyForm defaults={defaults} jobs={jobs.data ?? []} slots={slots.data ?? []} submitLabel="저장"
           onSubmit={async (values) => {
             try { await update.mutateAsync(values); toast.success('공대 설정을 저장했어요.') }
-            catch (e) { toast.error(toUserMessage(e)) }
+            catch (e) { toast.error(toUserMessage(e)); return false }
           }} />
       </section>
 

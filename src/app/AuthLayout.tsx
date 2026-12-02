@@ -1,4 +1,5 @@
 import { Link, Outlet } from 'react-router'
+import { ContactLine } from '@/components/common/ContactLine'
 import { APP_NAME } from '@/lib/config'
 
 /** 로그인·가입처럼 로그인 전에 보는 화면의 공통 틀 */
@@ -11,7 +12,8 @@ export function AuthLayout() {
           <p className="mt-1 text-xs text-muted">{APP_NAME}</p>
         </div>
         <Outlet />
-        <p className="mt-10 flex gap-4 text-xs"><Link to="/terms">이용약관</Link><Link to="/privacy">개인정보 처리방침</Link></p>
+        <ContactLine className="mt-10 text-xs text-muted" />
+        <p className="mt-3 flex gap-4 text-xs"><Link to="/terms">이용약관</Link><Link to="/privacy">개인정보 처리방침</Link></p>
       </div>
     </div>
   )

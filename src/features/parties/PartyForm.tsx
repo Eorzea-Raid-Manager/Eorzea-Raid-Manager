@@ -1,3 +1,4 @@
+import { useUnsavedGuard } from '@/lib/useUnsavedGuard'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/Button'
@@ -16,18 +17,23 @@ type Props = {
   jobs: Job[]
   slots: TimeSlot[]
   submitLabel: string
-  onSubmit: (values: PartyFormValues) => Promise<void>
+  /** 실패했으면 false를 돌려 주세요. 성공하면 폼의 '변경됨' 상태를 초기화합니다. */
+  onSubmit: (values: PartyFormValues) => Promise<void | boolean>
 }
 
 /** 공대 생성·설정 수정에서 함께 쓰는 폼 */
 export function PartyForm({ defaults, jobs, slots, submitLabel, onSubmit }: Props) {
-  const { register, control, handleSubmit, formState: { errors, isSubmitting } } = useForm<PartyFormValues>({
+  const { register, control, handleSubmit, reset, formState: { errors, isSubmitting, isDirty } } = useForm<PartyFormValues>({
     resolver: zodResolver(partySchema),
     defaultValues: defaults,
   })
+  useUnsavedGuard(isDirty && !isSubmitting)
+  const submit = handleSubmit(async (values) => {
+    if ((await onSubmit(values)) !== false) reset(values)
+  })
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-6">
       <TextInput label="공대 이름" error={errors.name?.message} {...register('name')} />
       <TextArea label="공대 소개" hint="공대 분위기, 진행 방식, 규칙을 적어 주세요." error={errors.intro?.message} {...register('intro')} />
 
@@ -50,31 +56,61 @@ export function PartyForm({ defaults, jobs, slots, submitLabel, onSubmit }: Prop
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-sm font-medium">활동 시간대 (서울 기준)</legend>
-        <Controller control={control} name="active_slots" render={({ field }) => (
-          <div className="flex flex-wrap gap-x-6">
-            {slots.map((s) => (
-              <Checkbox key={s.code} label={s.label_ko} checked={field.value.includes(s.code)}
-                onChange={(e) => field.onChange(e.target.checked ? [...field.value, s.code] : field.value.filter((c) => c !== s.code))} />
-            ))}
-          </div>
-        )} />
+        <Controller control={control} name="active_slots" render={({ field }) => {
+          const all = slots.map((s) => s.code)
+          const allOn = all.length > 0 && all.every((c) => field.value.includes(c))
+          const link = 'min-h-9 cursor-pointer px-1 text-xs text-muted underline-offset-2 hover:text-gold hover:underline'
+          return (
+            <div className="flex flex-col gap-3">
+              <div className="flex gap-3">
+                <button type="button" className={link} disabled={allOn} onClick={() => field.onChange(all)}>전체 선택</button>
+                <button type="button" className={link} disabled={field.value.length === 0} onClick={() => field.onChange([])}>전체 해제</button>
+              </div>
+              <div className="flex flex-wrap gap-x-6">
+                {slots.map((s) => (
+                  <Checkbox key={s.code} label={s.label_ko} checked={field.value.includes(s.code)}
+                    onChange={(e) => field.onChange(e.target.checked ? [...field.value, s.code] : field.value.filter((c) => c !== s.code))} />
+                ))}
+              </div>
+            </div>
+          )
+        }} />
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-sm font-medium">모집 직업</legend>
-        <Controller control={control} name="recruiting_jobs" render={({ field }) => (
-          <div className="flex flex-col gap-3">
-            {JOB_ROLES.map((role) => (
-              <div key={role} className="flex flex-wrap items-center gap-x-5 gap-y-1">
-                <span className="w-32 shrink-0 text-xs text-muted">{JOB_ROLE_LABEL[role]}</span>
-                {jobs.filter((j) => j.role === role).map((j) => (
-                  <Checkbox key={j.code} label={j.name_ko} checked={field.value.includes(j.code)}
-                    onChange={(e) => field.onChange(e.target.checked ? [...field.value, j.code] : field.value.filter((c) => c !== j.code))} />
-                ))}
+        <Controller control={control} name="recruiting_jobs" render={({ field }) => {
+          const all = jobs.map((j) => j.code)
+          const allOn = all.length > 0 && all.every((c) => field.value.includes(c))
+          const link = 'min-h-9 cursor-pointer px-1 text-xs text-muted underline-offset-2 hover:text-gold hover:underline'
+          return (
+            <div className="flex flex-col gap-3">
+              <div className="flex gap-3">
+                <button type="button" className={link} disabled={allOn} onClick={() => field.onChange(all)}>전체 선택</button>
+                <button type="button" className={link} disabled={field.value.length === 0} onClick={() => field.onChange([])}>전체 해제</button>
               </div>
-            ))}
-          </div>
-        )} />
+              {JOB_ROLES.map((role) => {
+                const codes = jobs.filter((j) => j.role === role).map((j) => j.code)
+                const roleOn = codes.length > 0 && codes.every((c) => field.value.includes(c))
+                return (
+                  <div key={role} className="flex flex-wrap items-center gap-x-5 gap-y-1">
+                    <span className="flex w-32 shrink-0 items-center gap-2 text-xs text-muted">
+                      {JOB_ROLE_LABEL[role]}
+                      <button type="button" className={link} aria-label={`${JOB_ROLE_LABEL[role]} ${roleOn ? '전체 해제' : '전체 선택'}`}
+                        onClick={() => field.onChange(roleOn ? field.value.filter((c) => !codes.includes(c)) : [...new Set([...field.value, ...codes])])}>
+                        {roleOn ? '해제' : '전체'}
+                      </button>
+                    </span>
+                    {jobs.filter((j) => j.role === role).map((j) => (
+                      <Checkbox key={j.code} label={j.name_ko} checked={field.value.includes(j.code)}
+                        onChange={(e) => field.onChange(e.target.checked ? [...field.value, j.code] : field.value.filter((c) => c !== j.code))} />
+                    ))}
+                  </div>
+                )
+              })}
+            </div>
+          )
+        }} />
       </fieldset>
 
       <div className="flex flex-col gap-1">

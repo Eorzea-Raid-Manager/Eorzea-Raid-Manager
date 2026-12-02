@@ -6,10 +6,25 @@ import { buttonClass } from '@/components/ui/Button'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useMyParties } from '@/features/parties/api'
 import { GroupedList } from '@/features/schedules/ScheduleViews'
-import { useMyAttendance, useMySchedules } from '@/features/schedules/api'
+import { useMyAttendance, useMySchedules, useRespondAttendance } from '@/features/schedules/api'
+import { Button } from '@/components/ui/Button'
 import { addDays, dayRange, findConflicts, isAttendanceClosed, todayKey } from '@/lib/schedule'
 import { PARTY_TYPE_LABEL, ROLE_LABEL } from '@/lib/labels'
 import type { AttendanceStatus } from '@/types/db'
+
+/** 대시보드에서 상세 화면에 들어가지 않고 바로 참석/불참을 응답합니다. (부분 참석은 상세 화면에서) */
+function QuickRespond({ scheduleId }: { scheduleId: string }) {
+  const respond = useRespondAttendance(scheduleId)
+  const send = (status: 'AVAILABLE' | 'UNAVAILABLE') => respond.mutate({ status, arrival: null, leave: null, reason: '' })
+  return (
+    <div className="flex flex-wrap items-center gap-2 px-1 pb-3">
+      <Button size="sm" variant="secondary" disabled={respond.isPending} onClick={() => send('AVAILABLE')}>참석</Button>
+      <Button size="sm" variant="ghost" disabled={respond.isPending} onClick={() => send('UNAVAILABLE')}>불참</Button>
+      <span className="text-xs text-muted">부분 참석·사유는 일정을 열어 응답해요.</span>
+      {respond.isError && <span role="alert" className="text-xs text-danger">응답하지 못했어요. 다시 시도해 주세요.</span>}
+    </div>
+  )
+}
 
 export function DashboardPage() {
   const { user } = useAuth()
@@ -55,7 +70,7 @@ export function DashboardPage() {
               {needResponse.length > 0 && (
                 <section aria-labelledby="need-title">
                   <h2 id="need-title" className="mb-3 text-lg font-bold">참석 응답이 필요해요</h2>
-                  <GroupedList items={needResponse} conflicts={conflicts} myStatus={myStatus} showParty />
+                  <GroupedList items={needResponse} conflicts={conflicts} myStatus={myStatus} showParty renderFooter={(s) => <QuickRespond scheduleId={s.id} />} />
                 </section>
               )}
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PartyMember, PositionKind } from '@/types/db'
-import { blankItem, clearPosition, jobFor, placeMember, rosterCompleteness, sameDraft, toDraft, toPayload } from './roster'
+import { blankItem, clearPosition, jobFor, placeMember, rosterCompleteness, rosterToText, sameDraft, toDraft, toPayload } from './roster'
 
 const jobs = [{ code: 'PLD', role: 'TANK' as const }, { code: 'WHM', role: 'HEALER' as const }, { code: 'BLM', role: 'MAGICAL_RANGED' as const }]
 const m = (id: string, main: string | null, sub: string | null = null): PartyMember => ({
@@ -55,5 +55,20 @@ describe('로스터 편집 로직', () => {
   it('직업 자동 선택', () => {
     expect(jobFor('HEALER', m('x', 'PLD', 'WHM'), jobs)).toBe('WHM')
     expect(jobFor('DPS', m('x', 'PLD'), jobs)).toBeNull()
+  })
+})
+
+describe('rosterToText', () => {
+  const items = [
+    { ...blankItem('MT'), member_user_id: 'a', job_code: 'PLD' },
+    blankItem('ST'),
+    { ...blankItem('H1'), substitute_name: '외부', is_substitute: true, job_code: 'WHM' },
+  ]
+  it('채워진 자리만 한 줄씩 적는다', () => {
+    const t = rosterToText({ title: '영식 4층', startLabel: '12/5(토) 20:00' }, items, (id) => (id === 'a' ? '철수' : '?'), (c) => ({ PLD: '나이트', WHM: '백마도사' } as Record<string, string>)[c])
+    expect(t).toBe('[영식 4층] 12/5(토) 20:00\nMT 철수 (나이트)\nH1 외부 (백마도사, 대타)')
+  })
+  it('비어 있으면 안내 문구를 넣는다', () => {
+    expect(rosterToText({ title: 'x', startLabel: 'y' }, [blankItem('MT')], () => '', () => undefined)).toContain('아직 배치된 사람이 없어요')
   })
 })

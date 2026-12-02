@@ -9,8 +9,9 @@ import { SharePanel } from '@/features/share/SharePanel'
 import { useJobs } from '@/features/parties/api'
 import { toUserMessage } from '@/lib/errors'
 import { ATTENDANCE_LABEL, ATTENDANCE_TONE } from '@/lib/labels'
-import { clearPosition, placeMember, rosterCompleteness, sameDraft, toDraft, toPayload } from '@/lib/roster'
-import { addDays, dayKey, dayRange, suggestSubstitutes } from '@/lib/schedule'
+import { clearPosition, placeMember, rosterCompleteness, rosterToText, sameDraft, toDraft, toPayload } from '@/lib/roster'
+import { useUnsavedGuard } from '@/lib/useUnsavedGuard'
+import { addDays, dayKey, dayRange, suggestSubstitutes, WEEKDAY_SHORT, weekdayOf } from '@/lib/schedule'
 import { formatSeoul } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import type { Job, PartyMember, PositionKind, RosterDraftItem, RosterPosition, Schedule } from '@/types/db'
@@ -51,6 +52,7 @@ function RosterEditor({ schedule, members, canEdit, positions, jobs, server }: E
   const kindOf = (pos: string) => positions.find((p) => p.code === pos)!.kind
   const ctx = { kindOf, members, jobs }
   const dirty = !sameDraft(draft, initial)
+  useUnsavedGuard(dirty)
   const assignedIds = draft.flatMap((d) => (d.member_user_id ? [d.member_user_id] : []))
   const memberById = new Map(members.map((m) => [m.user_id, m]))
   const statusOf = new Map((attendance.data ?? []).map((a) => [a.user_id, a.status]))
@@ -75,18 +77,31 @@ function RosterEditor({ schedule, members, canEdit, positions, jobs, server }: E
     catch (e) { toast.error(toUserMessage(e)) }
   }
 
+  const onCopyText = async () => {
+    const day = dayKey(schedule.start_at)
+    const text = rosterToText(
+      { title: schedule.title, startLabel: `${formatSeoul(schedule.start_at, 'M/d')}(${WEEKDAY_SHORT[weekdayOf(day)]}) ${formatSeoul(schedule.start_at, 'HH:mm')}` },
+      initial, (id) => memberName(memberById.get(id)), (c) => jobName(c),
+    )
+    try { await navigator.clipboard.writeText(text); toast.success('로스터를 복사했어요. 디스코드에 붙여 넣어 보세요.') }
+    catch { toast.error('복사하지 못했어요. 브라우저의 클립보드 권한을 확인해 주세요.') }
+  }
+
   const pool = members.filter((m) => !assignedIds.includes(m.user_id))
 
   return (
     <section aria-labelledby="roster-title" className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="roster-title" className="text-lg font-bold">로스터 <span className="ml-1 text-sm font-normal text-muted">{filled}/{total}</span></h2>
-        {canEdit && (
-          <div className="flex gap-2">
-            <Button size="sm" variant="secondary" disabled={!dirty} onClick={() => setDraft(initial)}>되돌리기</Button>
-            <Button size="sm" disabled={!dirty} loading={save.isPending} onClick={onSave}>저장</Button>
-          </div>
-        )}
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="ghost" disabled={filled === 0 || dirty} title={dirty ? '저장한 뒤에 복사할 수 있어요' : undefined} onClick={onCopyText}>텍스트 복사</Button>
+          {canEdit && (
+            <>
+              <Button size="sm" variant="secondary" disabled={!dirty} onClick={() => setDraft(initial)}>되돌리기</Button>
+              <Button size="sm" disabled={!dirty} loading={save.isPending} onClick={onSave}>저장</Button>
+            </>
+          )}
+        </div>
       </div>
 
       <ul className="flex flex-col">

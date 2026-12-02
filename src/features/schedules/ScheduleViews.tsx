@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Badge } from '@/components/ui/Badge'
 import { ATTENDANCE_LABEL, ATTENDANCE_TONE, PARTY_TYPE_LABEL } from '@/lib/labels'
@@ -16,10 +17,11 @@ type RowProps = {
   myStatus?: AttendanceStatus
   showParty?: boolean
   showDate?: boolean
+  footer?: ReactNode
 }
 
 /** 일정 한 줄: 시간 · 제목 · 상태 */
-export function ScheduleRow({ item, conflict, myStatus, showParty, showDate }: RowProps) {
+export function ScheduleRow({ item, conflict, myStatus, showParty, showDate, footer }: RowProps) {
   const time = `${formatSeoul(item.start_at, 'HH:mm')}–${formatSeoul(item.end_at, 'HH:mm')}`
   return (
     <li className="border-t border-elevated first:border-t-0">
@@ -38,16 +40,18 @@ export function ScheduleRow({ item, conflict, myStatus, showParty, showDate }: R
           {myStatus && !item.is_cancelled && <Badge tone={ATTENDANCE_TONE[myStatus]}>{ATTENDANCE_LABEL[myStatus]}</Badge>}
         </span>
       </Link>
+      {footer}
     </li>
   )
 }
 
 /** 날짜별로 묶은 일정 목록 */
-export function GroupedList({ items, conflicts, myStatus, showParty }: {
+export function GroupedList({ items, conflicts, myStatus, showParty, renderFooter }: {
   items: ListItem[]
   conflicts: Map<string, string[]>
   myStatus?: Map<string, AttendanceStatus>
   showParty?: boolean
+  renderFooter?: (item: ListItem) => ReactNode
 }) {
   const groups = new Map<string, ListItem[]>()
   for (const it of items) {
@@ -63,7 +67,7 @@ export function GroupedList({ items, conflicts, myStatus, showParty }: {
           </h3>
           <ul>
             {list.map((it) => (
-              <ScheduleRow key={it.id} item={it} showParty={showParty} conflict={conflicts.has(it.id)} myStatus={myStatus?.get(it.id)} />
+              <ScheduleRow key={it.id} item={it} showParty={showParty} conflict={conflicts.has(it.id)} myStatus={myStatus?.get(it.id)} footer={renderFooter?.(it)} />
             ))}
           </ul>
         </section>

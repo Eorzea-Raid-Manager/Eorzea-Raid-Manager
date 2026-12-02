@@ -83,3 +83,21 @@ export function rosterCompleteness(draft: RosterDraftItem[]) {
   const filled = draft.filter((d) => d.member_user_id || d.substitute_name?.trim()).length
   return { filled, total: draft.length }
 }
+
+/** 디스코드 등에 붙여 넣을 로스터 텍스트. 비어 있는 자리는 빼고, 대타는 (대타)로 표시합니다. */
+export function rosterToText(
+  head: { title: string; startLabel: string },
+  items: RosterDraftItem[],
+  nameOf: (userId: string) => string,
+  jobNameOf: (code: string) => string | undefined,
+): string {
+  const lines = items
+    .filter((i) => i.member_user_id || i.substitute_name?.trim())
+    .map((i) => {
+      const who = i.substitute_name?.trim() || (i.member_user_id ? nameOf(i.member_user_id) : '')
+      const job = i.job_code ? jobNameOf(i.job_code) ?? i.job_code : null
+      const extra = [job, i.is_substitute ? '대타' : null].filter(Boolean).join(', ')
+      return `${i.position_code} ${who}${extra ? ` (${extra})` : ''}`
+    })
+  return [`[${head.title}] ${head.startLabel}`, ...(lines.length ? lines : ['(아직 배치된 사람이 없어요)'])].join('\n')
+}

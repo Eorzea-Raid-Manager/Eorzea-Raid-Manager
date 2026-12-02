@@ -29,6 +29,7 @@ export function CreatePartyPage() {
             navigate(`/parties/${id}`)
           } catch (e) {
             toast.error(toUserMessage(e))
+            return false
           }
         }} />
     </div>

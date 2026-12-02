@@ -1,5 +1,7 @@
 import { Link } from 'react-router'
 import { buttonClass } from '@/components/ui/Button'
+import { ContactLine } from '@/components/common/ContactLine'
+import { useAuth } from '@/features/auth/AuthProvider'
 import { APP_NAME } from '@/lib/config'
 
 /**
@@ -7,16 +9,21 @@ import { APP_NAME } from '@/lib/config'
  * 카드 나열 대신 한 주의 흐름(타임라인)과 역할 표로 기능을 설명합니다.
  */
 export function LandingPage() {
+  const { session } = useAuth()
   return (
     <div className="min-h-screen break-keep">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
         <Link to="/" className="flex items-baseline gap-2 text-ink">
-          <span className="font-display text-sm tracking-[0.18em] text-gold">EORZEA</span>
-          <span className="text-xs text-muted">Raid Manager</span>
+          <span className="font-display text-[21px] tracking-[0.18em] text-gold">EORZEA</span>
+          <span className="text-[18px] text-muted">Raid Manager</span>
         </Link>
         <nav className="flex items-center gap-1">
-          <Link to="/login" className={buttonClass('ghost', 'sm')}>로그인</Link>
-          <Link to="/signup" className={buttonClass('primary', 'sm')}>가입하기</Link>
+          {session ? <Link to="/" className={buttonClass('primary', 'sm')}>대시보드로</Link> : (
+            <>
+              <Link to="/login" className={buttonClass('ghost', 'sm')}>로그인</Link>
+              <Link to="/signup" className={buttonClass('primary', 'sm')}>가입하기</Link>
+            </>
+          )}
         </nav>
       </header>
 
@@ -32,6 +39,7 @@ export function LandingPage() {
         <div className="mx-auto max-w-5xl space-y-2 px-5 py-8 text-xs leading-relaxed text-muted">
           <p>{APP_NAME}는 플레이어가 만든 비공식 도구이며, SQUARE ENIX와 관련이 없습니다.</p>
           <p>FINAL FANTASY XIV © SQUARE ENIX CO., LTD.</p>
+          <ContactLine />
           <p className="flex gap-4 pt-1"><Link to="/terms">이용약관</Link><Link to="/privacy">개인정보 처리방침</Link></p>
         </div>
       </footer>
@@ -45,11 +53,11 @@ function Hero() {
       <div>
         <p className="text-sm text-gold">파이널판타지14 고정 공대용</p>
         <h1 className="mt-4 text-[2rem] font-bold leading-[1.25] tracking-tight md:text-[2.75rem]">
-          공대 일정,
+          8명 중
           <br />
-          디코 스레드에서
+          누가 빠지는지
           <br />
-          꺼내 오세요.
+          미리 아는 공대.
         </h1>
         <p className="mt-6 max-w-md leading-relaxed text-muted">
           일정과 참석 응답, 로스터, 클리어 기록을 한곳에 모았습니다. 공대장은 덜 묻고, 공대원은 덜 놓칩니다.

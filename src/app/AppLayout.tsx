@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from 'react-router'
 import { Avatar } from '@/components/common/Avatar'
+import { ContactLine } from '@/components/common/ContactLine'
 import { useIsPlatformAdmin } from '@/features/admin/api'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useUnreadCount } from '@/features/notifications/api'
@@ -24,10 +25,10 @@ export function AppLayout() {
     <div className="flex min-h-screen flex-wrap">
       <aside className="flex-[1_1_15rem] border-b border-elevated bg-surface px-3 py-4 md:max-w-60 md:border-b-0 md:border-r md:py-6">
         <div className="flex flex-col gap-4 md:sticky md:top-6 md:gap-8">
-          <div className="px-3">
-            <p className="font-display text-sm tracking-[0.18em] text-gold">EORZEA</p>
-            <p className="text-xs text-muted">{APP_NAME}</p>
-          </div>
+          <Link to="/welcome" aria-label={`${APP_NAME} 소개 페이지로`} className="block px-3 hover:opacity-80">
+            <span className="block font-display text-sm tracking-[0.18em] text-gold">EORZEA</span>
+            <span className="block text-xs text-muted">{APP_NAME}</span>
+          </Link>
           <nav aria-label="주 메뉴" className="flex gap-1 overflow-x-auto md:flex-col">
             <NavLink to="/" end className={link}>대시보드</NavLink>
             <NavLink to="/calendar" className={link}>내 캘린더</NavLink>
@@ -41,6 +42,7 @@ export function AppLayout() {
             {isAdmin && <NavLink to="/admin" className={link}>운영 관리</NavLink>}
           </nav>
           <p className="hidden gap-3 px-3 text-xs md:flex"><Link to="/terms" className="text-muted">이용약관</Link><Link to="/privacy" className="text-muted">개인정보</Link></p>
+          <ContactLine className="hidden px-3 text-[11px] leading-relaxed text-muted md:block" />
           <div className="flex items-center gap-3 px-3 md:mt-4">
             <Avatar name={nickname || '?'} path={profile.data?.avatar_path} size={32} />
             <div className="min-w-0 flex-1">

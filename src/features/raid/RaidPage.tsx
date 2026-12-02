@@ -1,3 +1,4 @@
+import { useUnsavedGuard } from '@/lib/useUnsavedGuard'
 import { useState, type FormEvent } from 'react'
 import { EmptyState, ErrorNotice, LoadingBlock } from '@/components/common/States'
 import { Badge } from '@/components/ui/Badge'
@@ -112,6 +113,7 @@ function Notes({ partyId, row, canEdit }: { partyId: string; row: RaidProgress; 
   const toast = useToast()
   const [text, setText] = useState(row.notes ?? '')
   const dirty = text.trim() !== (row.notes ?? '')
+  useUnsavedGuard(canEdit && dirty)
   if (!canEdit) return row.notes ? <p className="whitespace-pre-wrap break-words border-l-2 border-elevated pl-4 text-sm leading-relaxed">{row.notes}</p> : null
   const onSave = async () => {
     try { await save.mutateAsync({ id: row.id, notes: text }); toast.success('메모를 저장했어요.') }

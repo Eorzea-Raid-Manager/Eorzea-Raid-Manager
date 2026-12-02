@@ -8,6 +8,7 @@ import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useProfile } from './api'
 import { DeleteAccount } from './DeleteAccount'
+import { NotificationPrefs } from '@/features/notifications/prefs'
 import { updatePasswordSchema, type UpdatePasswordValues } from '@/features/auth/schemas'
 import { toUserMessage } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
@@ -46,6 +47,8 @@ export function AccountPage() {
           <div><Button type="submit" loading={isSubmitting}>비밀번호 바꾸기</Button></div>
         </form>
       </section>
+
+      <NotificationPrefs userId={user!.id} />
 
       <section aria-labelledby="out-title" className="border-t border-elevated pt-8">
         <h2 id="out-title" className="text-lg font-bold">로그아웃</h2>

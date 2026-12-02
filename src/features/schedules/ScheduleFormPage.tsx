@@ -8,10 +8,11 @@ import { usePartyContext } from '@/features/parties/PartyContext'
 import { toUserMessage } from '@/lib/errors'
 import { PARTY_TYPES, PARTY_TYPE_LABEL } from '@/lib/labels'
 import { can } from '@/lib/permissions'
-import { isoWeekday, todayKey } from '@/lib/schedule'
+import { addDays, dayRange, isoWeekday, todayKey } from '@/lib/schedule'
+import { formatSeoul } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import type { RecurrenceRule } from '@/types/db'
-import { useCreateSchedule, useSchedule, useUpdateSchedule } from './api'
+import { useCreateSchedule, usePartySchedules, useSchedule, useUpdateSchedule } from './api'
 import { emptyValues, toInput, toRepeat, validate, valuesFromSchedule, type ScheduleFormValues } from './form'
 
 const WEEKDAYS: Array<[number, string]> = [[1, '월'], [2, '화'], [3, '수'], [4, '목'], [5, '금'], [6, '토'], [7, '일']]
@@ -48,6 +49,18 @@ function ScheduleForm({ mode, initial, recurring, scheduleId }: { mode: 'create'
   const create = useCreateSchedule(party.id)
   const update = useUpdateSchedule(party.id, scheduleId)
   const busy = create.isPending || update.isPending
+  const [pastId, setPastId] = useState('')
+  const pastRange = dayRange(addDays(todayKey(), -120), addDays(todayKey(), 1))
+  const past = usePartySchedules(mode === 'create' ? party.id : '', pastRange.from, pastRange.to)
+  const pastList = [...(past.data ?? [])].filter((s) => !s.is_cancelled).reverse().slice(0, 30)
+  // 날짜와 반복 설정은 지금 입력한 값을 두고, 제목·시각·목표·설명·참고 링크만 가져옵니다. (마감은 날짜가 달라지므로 비웁니다)
+  const loadPast = (id: string) => {
+    setPastId(id)
+    const s = pastList.find((x) => x.id === id)
+    if (!s) return
+    const p = valuesFromSchedule(s)
+    setV((cur) => ({ ...cur, title: p.title, content_type: p.content_type, startTime: p.startTime, endTime: p.endTime, goal: p.goal, description: p.description, reference_url: p.reference_url, deadline: '' }))
+  }
   const set = <K extends keyof ScheduleFormValues>(k: K, value: ScheduleFormValues[K]) => setV((p) => ({ ...p, [k]: value }))
   const back = `/parties/${party.id}/schedules`
 
@@ -86,6 +99,12 @@ function ScheduleForm({ mode, initial, recurring, scheduleId }: { mode: 'create'
         </fieldset>
       )}
 
+      {mode === 'create' && pastList.length > 0 && (
+        <SelectInput label="지난 일정에서 불러오기" value={pastId} hint="제목·시각·목표·설명을 채워요. 날짜는 바꾸지 않아요." onChange={(e) => loadPast(e.target.value)}>
+          <option value="">선택 안 함</option>
+          {pastList.map((s) => <option key={s.id} value={s.id}>{formatSeoul(s.start_at, 'M/d')} · {s.title}</option>)}
+        </SelectInput>
+      )}
       <TextInput label="제목" value={v.title} maxLength={60} placeholder="예: 영식 4층 트라이" error={errors.title} onChange={(e) => set('title', e.target.value)} />
       <SelectInput label="콘텐츠 유형" value={v.content_type} onChange={(e) => set('content_type', e.target.value as ScheduleFormValues['content_type'])}>
         {PARTY_TYPES.map((t) => <option key={t} value={t}>{PARTY_TYPE_LABEL[t]}</option>)}

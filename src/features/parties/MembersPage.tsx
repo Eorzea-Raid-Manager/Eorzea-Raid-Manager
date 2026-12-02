@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Avatar } from '@/components/common/Avatar'
+import { JobIcon } from '@/components/common/JobIcon'
 import { EmptyState, ErrorNotice, LoadingBlock } from '@/components/common/States'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -48,8 +49,11 @@ export function MembersPage() {
                 <Avatar name={nickname} path={m.profiles?.avatar_path} />
                 <div className="min-w-40 flex-1">
                   <p className="font-medium">{nickname}{m.user_id === userId && <span className="ml-2 text-xs text-muted">나</span>}</p>
-                  <p className="text-sm text-muted">
-                    {[m.profiles?.character_name, main && `주 ${main}`, sub && `부 ${sub}`].filter(Boolean).join(' · ') || '직업 미등록'}
+                  <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted">
+                    {m.profiles?.character_name && <span>{m.profiles.character_name}</span>}
+                    {main && <><JobIcon job={jobs.data?.find((j) => j.code === m.main_job)} code={m.main_job} size={18} /><span>주 {main}</span></>}
+                    {sub && <><JobIcon job={jobs.data?.find((j) => j.code === m.sub_job)} code={m.sub_job} size={18} /><span>부 {sub}</span></>}
+                    {!m.profiles?.character_name && !main && !sub && '직업 미등록'}
                   </p>
                 </div>
                 <span className="text-sm text-muted">{formatSeoul(m.joined_at, 'yyyy-MM-dd')} 가입</span>

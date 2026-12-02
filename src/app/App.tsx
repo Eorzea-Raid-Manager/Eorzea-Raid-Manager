@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ComponentType } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router'
+import { LandingPage } from '@/features/landing/LandingPage'
 import { LoadingBlock } from '@/components/common/States'
 import { ToastProvider } from '@/components/ui/Toast'
 import { AuthProvider, PublicOnly, RequireAuth } from '@/features/auth/AuthProvider'
@@ -62,6 +63,7 @@ export function App() {
           <BrowserRouter>
             <Suspense fallback={<LoadingBlock />}>
             <Routes>
+              <Route path="/welcome" element={<LandingPage />} />
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="/s/:token" element={<SharedRosterPage />} />
