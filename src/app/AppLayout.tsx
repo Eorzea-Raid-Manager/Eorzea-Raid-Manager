@@ -42,7 +42,7 @@ export function AppLayout() {
             <NavLink to="/account" className={link}>계정 설정</NavLink>
             {isAdmin && <NavLink to="/admin" className={link}>운영 관리</NavLink>}
           </nav>
-          <p className="hidden gap-3 px-3 text-xs md:flex"><Link to="/notices" className="text-muted">공지사항</Link><Link to="/terms" className="text-muted">이용약관</Link><Link to="/privacy" className="text-muted">개인정보</Link></p>
+          <p className="hidden gap-3 px-3 text-xs md:flex"><Link to="/inquiries/new" className="text-gold">문의·버그 신고</Link><Link to="/notices" className="text-muted">공지사항</Link><Link to="/terms" className="text-muted">이용약관</Link><Link to="/privacy" className="text-muted">개인정보</Link></p>
           <ContactLine className="hidden px-3 text-[11px] leading-relaxed text-muted md:block" />
           <div className="flex items-center gap-3 px-3 md:mt-4">
             <Avatar name={nickname || '?'} path={profile.data?.avatar_path} size={32} />

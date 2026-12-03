@@ -1,5 +1,14 @@
 // 서버·인증 오류를 사용자에게 보여줄 한국어 문장으로 바꿉니다.
 const MESSAGES: Array<[RegExp, string]> = [
+  [/too many inquiries/i, '문의는 하루 5건까지 보낼 수 있어요. 내일 다시 시도해 주세요.'],
+  [/too many messages/i, '하루에 이어서 쓸 수 있는 글은 20개까지예요.'],
+  [/inquiry not found/i, '삭제됐거나 없는 문의예요.'],
+  [/inquiry closed/i, '종료된 문의에는 이어서 쓸 수 없어요. 새 문의로 남겨 주세요.'],
+  [/too many files/i, '첨부 파일은 3개까지예요.'],
+  [/invalid file path/i, '첨부 파일을 올리지 못했어요. 다시 시도해 주세요.'],
+  [/invalid type/i, '문의 유형을 골라 주세요.'],
+  [/invalid title/i, '제목은 1~100자로 적어 주세요.'],
+  [/invalid body/i, '내용은 1~2000자로 적어 주세요.'],
   [/deletion already scheduled/i, '이미 삭제가 예약된 공대예요.'],
   [/no deletion scheduled/i, '삭제가 예약되어 있지 않아요.'],
   [/party pending deletion/i, '삭제가 예약된 공대는 보관을 바꿀 수 없어요. 먼저 삭제를 취소해 주세요.'],

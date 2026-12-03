@@ -266,7 +266,7 @@ export interface PartyStats {
 
 // ───────── Phase 3-B: 알림 ─────────
 export type NotificationKind =
-  | 'SCHEDULE_NEW' | 'SCHEDULE_CANCELLED' | 'ANNOUNCEMENT' | 'JOIN_REQUEST' | 'JOIN_APPROVED' | 'JOIN_REJECTED' | 'RAID_CLEAR'
+  | 'SCHEDULE_NEW' | 'SCHEDULE_CANCELLED' | 'ANNOUNCEMENT' | 'JOIN_REQUEST' | 'JOIN_APPROVED' | 'JOIN_REJECTED' | 'RAID_CLEAR' | 'INQUIRY_REPLY'
 
 export interface AppNotification {
   id: string
@@ -442,3 +442,37 @@ export interface Notice {
   updated_at: string
 }
 export interface AdminNotice extends Notice { is_published: boolean }
+
+// ───────── 문의·버그 신고 ─────────
+export type InquiryType = 'BUG' | 'QUESTION' | 'SUGGESTION' | 'ACCOUNT'
+export type InquiryStatus = 'OPEN' | 'REVIEWING' | 'ANSWERED' | 'CLOSED'
+
+export interface InquiryListItem {
+  id: string
+  type: InquiryType
+  title: string
+  status: InquiryStatus
+  created_at: string
+  updated_at: string
+}
+
+export interface InquiryDetail {
+  inquiry: {
+    id: string
+    type: InquiryType
+    title: string
+    body: string
+    status: InquiryStatus
+    created_at: string
+    nickname?: string | null
+    context?: { url?: string; agent?: string }
+  }
+  messages: Array<{ id: string; is_staff: boolean; body: string; created_at: string }>
+  attachments: Array<{ id: string; path: string; file_name: string; size_bytes: number }>
+}
+
+export interface AdminInquiryRow extends InquiryListItem {
+  nickname: string | null
+  attachment_count: number | string
+  total_count: number | string
+}

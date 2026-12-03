@@ -11,6 +11,8 @@ import { cn } from '@/lib/utils'
 import type { AdminUserRow } from '@/types/db'
 import { ADMIN_PAGE, useAdminActions, useAdminOverview, useAdminReports, useAdminUsers, useDeleteUser, useIsPlatformAdmin, useSetSuspension } from './api'
 import { ReasonDialog } from './ReasonDialog'
+import { InquiriesTab } from '@/features/inquiries/InquiriesTab'
+import { useOpenInquiryCount } from '@/features/inquiries/api'
 import { NoticesTab } from '@/features/notices/NoticesTab'
 import { ReportsTab } from './ReportsTab'
 
@@ -24,8 +26,9 @@ export function AdminPage() {
 }
 
 function AdminContent() {
-  const [tab, setTab] = useState<'users' | 'reports' | 'notices'>('users')
+  const [tab, setTab] = useState<'users' | 'reports' | 'notices' | 'inquiries'>('users')
   const open = useAdminReports('OPEN', 0).data?.total ?? 0
+  const openInquiries = useOpenInquiryCount(true).data ?? 0
 
   const tabClass = (on: boolean) => cn('-mb-px border-b-2 px-1 py-3 text-sm font-medium', on ? 'border-gold text-ink' : 'border-transparent text-muted hover:text-ink')
   return (
@@ -38,8 +41,11 @@ function AdminContent() {
           신고{open > 0 && <span className="ml-1.5 text-xs text-warn tabular-nums">{open}</span>}
         </button>
         <button role="tab" aria-selected={tab === 'notices'} className={tabClass(tab === 'notices')} onClick={() => setTab('notices')}>공지</button>
+        <button role="tab" aria-selected={tab === 'inquiries'} className={tabClass(tab === 'inquiries')} onClick={() => setTab('inquiries')}>
+          문의{openInquiries > 0 && <span className="ml-1.5 font-mono tabular-nums text-warn">{openInquiries}</span>}
+        </button>
       </div>
-      {tab === 'users' ? <UsersTab /> : tab === 'reports' ? <ReportsTab /> : <NoticesTab />}
+      {tab === 'users' ? <UsersTab /> : tab === 'reports' ? <ReportsTab /> : tab === 'notices' ? <NoticesTab /> : <InquiriesTab />}
       <Actions />
     </div>
   )

@@ -49,6 +49,8 @@ const TermsPage = page(() => import('@/features/legal/TermsPage'), 'TermsPage')
 const PrivacyPage = page(() => import('@/features/legal/PrivacyPage'), 'PrivacyPage')
 const NoticesPage = page(() => import('@/features/notices/NoticesPage'), 'NoticesPage')
 const NoticeDetailPage = page(() => import('@/features/notices/NoticeDetailPage'), 'NoticeDetailPage')
+const InquiryNewPage = page(() => import('@/features/inquiries/InquiryNewPage'), 'InquiryNewPage')
+const InquiriesPage = page(() => import('@/features/inquiries/InquiriesPage'), 'InquiriesPage')
 const LootPage = page(() => import('@/features/loot/LootPage'), 'LootPage')
 const SharedRosterPage = page(() => import('@/features/share/SharedRosterPage'), 'SharedRosterPage')
 const AdminPage = page(() => import('@/features/admin/AdminPage'), 'AdminPage')
@@ -113,6 +115,9 @@ export function App() {
                   <Route path="invite/:token" element={<InvitePage />} />
                   <Route path="me" element={<ProfilePage />} />
                   <Route path="account" element={<AccountPage />} />
+                  <Route path="inquiries" element={<InquiriesPage />} />
+                  <Route path="inquiries/new" element={<InquiryNewPage />} />
+                  <Route path="inquiries/:inquiryId" element={<InquiriesPage />} />
                   <Route path="admin" element={<AdminPage />} />
                 </Route>
               </Route>

@@ -132,6 +132,10 @@ export const LOOT_SLOT_LABEL = {
   EARRING: '귀걸이', NECKLACE: '목걸이', BRACELET: '팔찌', RING: '반지', MATERIAL: '강화 재료', TOKEN: '교환 아이템', OTHER: '기타',
 } as const
 
-import type { NoticeCategory } from '@/types/db'
+import type { InquiryStatus, InquiryType, NoticeCategory } from '@/types/db'
 export const NOTICE_CATEGORY_LABEL: Record<NoticeCategory, string> = { NOTICE: '공지', MAINTENANCE: '점검', UPDATE: '업데이트' }
 export const NOTICE_CATEGORY_TONE: Record<NoticeCategory, 'gold' | 'warn' | 'ok'> = { NOTICE: 'gold', MAINTENANCE: 'warn', UPDATE: 'ok' }
+
+export const INQUIRY_TYPE_LABEL: Record<InquiryType, string> = { BUG: '버그 신고', QUESTION: '사용 문의', SUGGESTION: '기능 제안', ACCOUNT: '계정·개인정보' }
+export const INQUIRY_STATUS_LABEL: Record<InquiryStatus, string> = { OPEN: '접수', REVIEWING: '확인중', ANSWERED: '답변 완료', CLOSED: '종료' }
+export const INQUIRY_STATUS_TEXT: Record<InquiryStatus, string> = { OPEN: 'text-warn', REVIEWING: 'text-ink', ANSWERED: 'text-ok', CLOSED: 'text-muted' }
