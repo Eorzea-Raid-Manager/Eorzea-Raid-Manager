@@ -1,22 +1,24 @@
 # Eorzea Raid Manager
 
-파이널판타지 14 레이드 공대를 위한 운영 도구입니다. 흩어지기 쉬운 일정 조율, 참석 확인, 고정 로스터, 트라이 기록을 한 곳에서 관리합니다. 화면은 한국어, 시간은 서울(KST) 기준입니다.
+파이널판타지 14 레이드 공대를 위한 운영 도구입니다. 디스코드 스레드와 메모장에 흩어지던 일정 조율, 참석 확인, 고정 로스터, 트라이 기록을 한 곳에서 관리합니다. 화면은 한국어, 시간은 서울(KST) 기준입니다.
 
-- 배포: Vercel (주소는 프로젝트 설정에서 확인)
+- 서비스: https://www.eorzearaid.com
 - 문의: ybs8624@naver.com · 게임 안 서늬@톤베리
 
 ## 기능
 
 | 영역 | 내용 |
 |---|---|
-| 공대 | 만들기, 초대 링크, 가입 신청·승인, 역할(공대장/부공대장/공대원)과 기능별 권한, 공개 공대 찾기 |
-| 일정 | 월간 캘린더, 반복 일정, 참석 응답(부분 참석 포함), 일정 후보 투표 후 확정, `.ics` 내보내기 |
-| 로스터 | 끌어서 배치, 대타·외부 대타 후보 추천, 지난 일정 복사, 편성 템플릿, 읽기 전용 공유 링크 |
+| 계정 | 이메일 가입(메일 인증), 카카오 로그인(이메일 없이 닉네임만), 직접 탈퇴, 이용약관·개인정보처리방침 |
+| 공대 | 만들기, 초대 링크, 가입 신청·승인, 역할(공대장/부공대장/공대원)과 기능별 권한, 공개 공대 찾기, 예비 인원 |
+| 일정 | 월간 캘린더, 반복 일정, 지난 일정에서 불러오기, 참석 응답(부분 참석 포함), 대시보드에서 바로 응답, 일정 후보 투표 후 확정, `.ics` 내보내기와 캘린더 구독 |
+| 로스터 | 자리별 공대원·직업 지정, 대타·외부 대타 후보 추천, 텍스트 복사, 지난 일정 복사, 편성 템플릿, 읽기 전용 공유 링크 |
 | 레이드 | 진행 현황, 트라이 기록, 층별 공략 메모, 장비 분배 기록 |
-| 소통 | 공지, 알림 센터, 디스코드 웹훅 알림과 참석 리마인더 |
+| 소통 | 공지, 알림 센터와 알림 종류별 끄기, 디스코드 웹훅 알림과 참석 리마인더 |
 | 운영 | 신고 처리, 계정 정지, 가입자 관리(관리자 페이지), 변경 기록 |
-| 계정 | 직접 탈퇴, 이용약관·개인정보처리방침 |
 | 공대 관리 | 보관 켜기/끄기, 3일 유예 후 삭제(그 안에 취소 가능) |
+
+직업은 게임 이미지 대신 역할(탱커·힐러·근거리·원거리 물리·원거리 마법)별로 직접 그린 마크와 직업 이름으로 표시합니다.
 
 ## 기술 스택
 
@@ -36,6 +38,7 @@ npm run dev
 |---|---|
 | `VITE_SUPABASE_URL` | Supabase 프로젝트 URL |
 | `VITE_SUPABASE_ANON_KEY` | anon(public) 키. 공개돼도 안전하며 접근 제어는 RLS가 담당 |
+| `VITE_ENABLE_KAKAO_LOGIN` | `true`면 로그인·가입 화면에 카카오 버튼 표시 (기본 꺼짐) |
 | `VITE_APP_NAME` | 서비스 이름 |
 | `VITE_OPERATOR_NAME` | 약관·방침에 표시할 운영자 이름 (기본값 있음) |
 | `VITE_CONTACT_EMAIL` | 문의 이메일 (기본값 `ybs8624@naver.com`) |
@@ -51,11 +54,22 @@ npm run dev
 - 대시보드: SQL Editor에 파일을 **한 개씩, 번호 순서대로** 붙여넣어 실행
 - `supabase/setup-all.sql`은 빈 프로젝트에 처음 한 번만 쓰는 통합본입니다. 이미 적용한 프로젝트에는 다시 실행하지 마세요.
 
-적용 후 확인할 것:
+최근 추가된 마이그레이션은 다음과 같습니다. 이미 운영 중인 프로젝트는 아직 적용하지 않은 번호만 실행합니다.
 
-1. Authentication → URL Configuration에 배포 주소와 `http://localhost:5173/**` 등록 (이메일 인증·비밀번호 재설정 링크)
-2. 관리자 지정: `insert into public.platform_admins (user_id) values ('<내 user id>');` (SQL로만 가능)
-3. 디스코드 알림을 쓸 경우 [`docs/06-discord-setup.md`](docs/06-discord-setup.md)
+| 번호 | 내용 |
+|---|---|
+| 23 | 알림 종류별 끄기 (`notification_prefs`) |
+| 24 | 카카오 등 이메일 없는 가입 대응 (`handle_new_user` 보강) |
+
+### 인증 설정 (Supabase 대시보드)
+
+1. **URL Configuration**: Site URL은 `https://www.eorzearaid.com`, Redirect URLs에 `https://www.eorzearaid.com/**`, `https://eorzearaid.com/**`, `http://localhost:5173/**`를 등록합니다. 이메일 인증·비밀번호 재설정 링크가 여기로 돌아옵니다.
+2. **SMTP**: 기본 메일 발송은 한도가 매우 낮아 커스텀 SMTP를 씁니다. Resend에 도메인(`eorzearaid.com`)을 인증하고, Authentication → SMTP Settings에 `smtp.resend.com`, 포트 465, 사용자 `resend`, 비밀번호는 Resend API 키를 입력합니다. API 키는 Supabase 설정에만 넣고 코드나 `.env`에는 두지 않습니다. 무료 플랜은 하루 100통, 한 달 3,000통이며 가입 인증·재발송·비밀번호 재설정이 함께 씁니다.
+3. **Kakao 로그인**: 카카오 개발자 콘솔에서 카카오 로그인을 켜고 Redirect URI에 `https://<프로젝트 ID>.supabase.co/auth/v1/callback`을 등록합니다. 동의항목은 닉네임(`profile_nickname`)만 설정합니다. Supabase → Providers → Kakao에 REST API 키와 Client Secret을 넣고 **Allow users without an email**을 켠 뒤 저장합니다. 그다음 Vercel에 `VITE_ENABLE_KAKAO_LOGIN=true`를 넣고 재배포합니다.
+4. **관리자 지정**: `insert into public.platform_admins (user_id) values ('<내 user id>');` (SQL로만 가능)
+5. 디스코드 알림을 쓸 경우 [`docs/06-discord-setup.md`](docs/06-discord-setup.md)
+
+카카오 계정에는 이메일과 비밀번호가 없어서, 같은 사람이 이메일로 가입한 계정과 합쳐지지 않고 별도 계정이 됩니다. 소셜 로그인으로 처음 들어온 사용자는 약관 동의 화면(`/agree`)을 거치며, 동의 시각은 `user_metadata.terms_agreed_at`에 저장됩니다.
 
 ### 데이터 보관과 자동 정리
 
@@ -83,7 +97,9 @@ DB 테스트는 PGlite(메모리 내 PostgreSQL)에 마이그레이션을 적용
 
 ## 배포
 
-Vercel에 저장소를 연결하고 환경 변수를 등록합니다. 보안 헤더(CSP 등)는 `vercel.json`에 있습니다. 직업 아이콘은 `v2.xivapi.com`에서 불러오므로 CSP의 `img-src`에 허용되어 있습니다. 자세한 절차는 [`docs/07-deploy.md`](docs/07-deploy.md)를 보세요.
+Vercel에 저장소를 연결하고 환경 변수를 등록합니다. 도메인은 `www.eorzearaid.com`을 기준 주소로 쓰고, 루트 도메인(`eorzearaid.com`)은 www로 리다이렉트합니다. 보안 헤더(CSP 등)는 `vercel.json`에 있습니다. 자세한 절차는 [`docs/07-deploy.md`](docs/07-deploy.md)를 보세요.
+
+Vercel Hobby 플랜은 비상업 용도로 제한되므로, 수익이 생기는 운영으로 바뀌면 플랜을 확인하세요. Supabase는 일일 백업이 포함되는 Pro 플랜을 권장합니다.
 
 ## 폴더
 
@@ -91,12 +107,14 @@ Vercel에 저장소를 연결하고 환경 변수를 등록합니다. 보안 헤
 src/features/   기능별 화면과 API (parties, schedules, raid, loot, polls, share, admin ...)
 src/lib/        시간·권한·라벨·오류 문구 같은 공용 로직
 supabase/       migrations(스키마·RLS·RPC), tests(권한 테스트), functions(Edge Function)
+api/            Vercel 함수 (초대 링크 미리보기, 캘린더 구독)
 docs/           기획·DB·화면·운영 정책·배포 문서
 ```
 
 ## 알아 둘 점
 
 - 이용약관과 개인정보처리방침은 개발 기준 초안입니다. 공개 서비스로 운영하기 전에 검토하세요.
-- 직업 아이콘 이미지는 게임 개발사의 저작물이며 외부 주소를 링크로만 사용합니다. 이미지가 열리지 않으면 직업 약어로 대신 표시됩니다.
+- 직업 마크는 직접 그린 도형이라 같은 역할의 직업은 모양이 같습니다. 그래서 직업 이름을 항상 함께 표시합니다.
 - 계정 정지는 이미 발급된 로그인 토큰이 만료되는 최대 1시간 뒤에 완전히 적용됩니다.
+- 이메일 가입은 인증을 마쳐야 로그인할 수 있습니다. 인증하지 않은 계정은 로그인이 되지 않으며, 같은 이메일로 다시 가입하면 인증 메일이 다시 발송됩니다.
 - 비공식 팬 프로젝트이며 SQUARE ENIX와 무관합니다.
