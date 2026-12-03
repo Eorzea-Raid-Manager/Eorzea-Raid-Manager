@@ -31,7 +31,7 @@ export function DashboardPage() {
   const userId = user!.id
   const today = todayKey()
   const range = dayRange(today, addDays(today, 15))
-  const schedules = useMySchedules(range.from, range.to)
+  const schedules = useMySchedules(userId, range.from, range.to)
   const attendance = useMyAttendance(userId, range.from, range.to)
   const parties = useMyParties(userId)
 

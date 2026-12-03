@@ -14,7 +14,7 @@ async function rpc<T = unknown>(fn: string, args?: Record<string, unknown>): Pro
 export const skeys = {
   list: (partyId: string, from: string, to: string) => ['party', partyId, 'schedules', from, to] as const,
   partyAll: (partyId: string) => ['party', partyId, 'schedules'] as const,
-  mine: (from: string, to: string) => ['my-schedules', from, to] as const,
+  mine: (userId: string, from: string, to: string) => ['my-schedules', userId, from, to] as const,
   detail: (id: string) => ['schedule', id] as const,
   attendance: (id: string) => ['schedule', id, 'attendance'] as const,
   attHistory: (id: string) => ['schedule', id, 'attendance-history'] as const,
@@ -55,11 +55,20 @@ export function usePartySchedules(partyId: string, from: string, to: string) {
 }
 
 /** 내가 속한 모든 공대의 일정 (RLS가 소속 공대로 제한) */
-export function useMySchedules(from: string, to: string) {
+/**
+ * 내가 속한 공대의 일정만 가져옵니다.
+ * RLS만 믿으면 플랫폼 관리자는 모든 공대의 일정이 보이므로, 내 공대 목록으로 직접 좁혀요.
+ */
+export function useMySchedules(userId: string, from: string, to: string) {
   return useQuery({
-    queryKey: skeys.mine(from, to),
+    queryKey: skeys.mine(userId, from, to),
     queryFn: async () => {
+      const mine = await supabase.from('party_members').select('party_id').eq('user_id', userId).returns<Array<{ party_id: string }>>()
+      if (mine.error) throw mine.error
+      const partyIds = mine.data.map((m) => m.party_id)
+      if (partyIds.length === 0) return []
       const { data, error } = await supabase.from('schedules').select('*, parties(id, name)')
+        .in('party_id', partyIds)
         .gte('start_at', from).lt('start_at', to).order('start_at').returns<ScheduleWithParty[]>()
       if (error) throw error
       return data

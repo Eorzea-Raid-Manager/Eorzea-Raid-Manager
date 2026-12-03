@@ -17,7 +17,7 @@ export function MyCalendarPage() {
   const anchor = /^\d{4}-\d{2}-\d{2}$/.test(params.get('d') ?? '') ? params.get('d')! : todayKey()
   const grid = monthGrid(anchor)
   const range = dayRange(grid[0], addDays(grid[41], 1))
-  const schedules = useMySchedules(range.from, range.to)
+  const schedules = useMySchedules(user!.id, range.from, range.to)
   const attendance = useMyAttendance(user!.id, range.from, range.to)
   const items = useMemo(() => schedules.data ?? [], [schedules.data])
   const conflicts = useMemo(() => findConflicts(items), [items])
