@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
+import { JobIcon } from '@/components/common/JobIcon'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { SelectInput } from '@/components/ui/Fields'
@@ -24,14 +25,18 @@ export function OverviewPage() {
   const jobName = (code: string) => jobs.data?.find((j) => j.code === code)?.name_ko ?? code
   const slotName = (code: string) => slots.data?.find((s) => s.code === code)?.label_ko ?? code
 
-  const rows: Array<[string, string]> = [
+  const rows: Array<[string, ReactNode]> = [
     ['공대 유형', PARTY_TYPE_LABEL[party.type]],
     ['인원', `${members.length} / ${party.max_members}명`],
     ['모집', party.archived_at ? '보관됨' : party.recruit_status === 'OPEN' ? '모집 중' : '모집 마감'],
     ['공개 여부', party.is_public ? '공개 공대' : '비공개'],
     ['정기 일정', party.regular_schedule_note ?? '미정'],
     ['활동 시간대', party.active_slots.length ? party.active_slots.map(slotName).join(', ') : '미정'],
-    ['모집 직업', party.recruiting_jobs.length ? party.recruiting_jobs.map(jobName).join(', ') : '제한 없음'],
+    ['모집 직업', party.recruiting_jobs.length
+      ? <span className="flex flex-wrap gap-x-4 gap-y-1">{party.recruiting_jobs.map((c) => (
+          <span key={c} className="inline-flex items-center gap-1.5"><JobIcon job={jobs.data?.find((j) => j.code === c)} code={c} size={16} />{jobName(c)}</span>
+        ))}</span>
+      : '제한 없음'],
     ['생성일', formatSeoul(party.created_at, 'yyyy-MM-dd')],
   ]
 

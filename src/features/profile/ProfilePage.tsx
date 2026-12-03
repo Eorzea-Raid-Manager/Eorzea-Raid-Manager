@@ -1,8 +1,9 @@
 import { useRef } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Avatar } from '@/components/common/Avatar'
+import { JobIcon } from '@/components/common/JobIcon'
 import { PageHeader } from '@/components/common/PageHeader'
 import { ErrorNotice, LoadingBlock } from '@/components/common/States'
 import { Button } from '@/components/ui/Button'
@@ -38,13 +39,15 @@ function ProfileEditor({ userId, profile }: { userId: string; profile: NonNullab
   const upload = useUploadAvatar(userId, profile.avatar_path)
   const fileRef = useRef<HTMLInputElement>(null)
 
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<Values>({
+  const { register, handleSubmit, control, formState: { errors, isSubmitting } } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
       nickname: profile.nickname, character_name: profile.character_name ?? '', home_world: profile.home_world ?? '',
       data_center: profile.data_center ?? '', main_job: profile.main_job ?? '', intro: profile.intro ?? '',
     },
   })
+
+  const mainJob = useWatch({ control, name: 'main_job' })
 
   const onSubmit = handleSubmit(async (v) => {
     try {
@@ -83,7 +86,7 @@ function ProfileEditor({ userId, profile }: { userId: string; profile: NonNullab
           <TextInput label="서버" placeholder="예: 카벙클" error={errors.home_world?.message} {...register('home_world')} />
           <TextInput label="데이터센터" placeholder="예: 모그리" error={errors.data_center?.message} {...register('data_center')} />
         </div>
-        <SelectInput label="주 직업" error={errors.main_job?.message} {...register('main_job')}>
+        <SelectInput label="주 직업" error={errors.main_job?.message} adornment={mainJob ? <JobIcon job={jobs.data?.find((j) => j.code === mainJob)} code={mainJob} size={18} /> : undefined} {...register('main_job')}>
           <option value="">선택 안 함</option>
           {jobs.data?.map((j) => <option key={j.code} value={j.code}>{j.name_ko}</option>)}
         </SelectInput>

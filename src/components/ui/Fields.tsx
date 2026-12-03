@@ -43,14 +43,23 @@ export function TextArea({ label, hint, error, className, ...props }: ComponentP
   )
 }
 
-export function SelectInput({ label, hint, error, className, children, ...props }: ComponentProps<'select'> & Common) {
+/** adornment: 선택 칸 왼쪽 안에 겹쳐 보여 줄 작은 표시(예: 직업 아이콘) */
+export function SelectInput({ label, hint, error, className, children, adornment, ...props }: ComponentProps<'select'> & Common & { adornment?: ReactNode }) {
   const id = useId()
+  const select = (
+    <select id={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, hint, error)}
+      className={cn(inputClass, adornment && 'pl-9', className)} {...props}>
+      {children}
+    </select>
+  )
   return (
     <FieldShell label={label} hint={hint} error={error} id={id}>
-      <select id={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, hint, error)}
-        className={cn(inputClass, className)} {...props}>
-        {children}
-      </select>
+      {adornment ? (
+        <div className="relative">
+          <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center">{adornment}</span>
+          {select}
+        </div>
+      ) : select}
     </FieldShell>
   )
 }

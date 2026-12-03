@@ -133,7 +133,7 @@ function RosterEditor({ schedule, members, canEdit, positions, jobs, server }: E
                       )}
                     </div>
                     <div className="w-full sm:w-40">
-                      <SelectInput label="직업" value={item.job_code ?? ''} onChange={(e) => patch(p.code, { job_code: e.target.value || null })}>
+                      <SelectInput label="직업" value={item.job_code ?? ''} adornment={item.job_code ? <JobIcon job={jobs.find((j) => j.code === item.job_code)} code={item.job_code} size={18} /> : undefined} onChange={(e) => patch(p.code, { job_code: e.target.value || null })}>
                         <option value="">선택 안 함</option>
                         {jobs.map((j) => <option key={j.code} value={j.code}>{j.name_ko}</option>)}
                       </SelectInput>
