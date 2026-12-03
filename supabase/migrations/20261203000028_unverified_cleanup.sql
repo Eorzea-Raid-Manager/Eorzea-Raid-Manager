@@ -3,6 +3,7 @@
 
 -- ── 가입자 목록: 미인증만 보기 ───────────────────────────────────────────
 drop function if exists public.admin_list_users(text, integer, integer);
+drop function if exists public.admin_list_users(text, integer, integer, boolean);
 create function public.admin_list_users(p_query text default null, p_limit integer default 30, p_offset integer default 0,
                                         p_unverified boolean default false)
 returns table (id uuid, email text, nickname text, character_name text, home_world text,

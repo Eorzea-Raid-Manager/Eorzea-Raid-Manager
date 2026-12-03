@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { buttonClass } from '@/components/ui/Button'
 import { ContactLine } from '@/components/common/ContactLine'
+import { NoticeBanner } from '@/features/notices/NoticeBanner'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { APP_NAME } from '@/lib/config'
 
@@ -12,6 +13,7 @@ export function LandingPage() {
   const { session } = useAuth()
   return (
     <div className="min-h-screen break-keep">
+      <NoticeBanner />
       <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
         <Link to="/" className="flex items-baseline gap-2 text-ink">
           <span className="font-display text-[21px] tracking-[0.18em] text-gold">EORZEA</span>
