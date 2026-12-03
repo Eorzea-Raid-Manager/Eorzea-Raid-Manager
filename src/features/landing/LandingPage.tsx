@@ -40,7 +40,7 @@ export function LandingPage() {
           <p>{APP_NAME}는 플레이어가 만든 비공식 도구이며, SQUARE ENIX와 관련이 없습니다.</p>
           <p>FINAL FANTASY XIV © SQUARE ENIX CO., LTD.</p>
           <ContactLine />
-          <p className="flex gap-4 pt-1"><Link to="/terms">이용약관</Link><Link to="/privacy">개인정보 처리방침</Link></p>
+          <p className="flex gap-4 pt-1"><Link to="/notices">공지사항</Link><Link to="/terms">이용약관</Link><Link to="/privacy">개인정보 처리방침</Link></p>
         </div>
       </footer>
     </div>

@@ -421,3 +421,24 @@ export interface SharedRoster {
   expires_at: string
   assignments: Array<{ position: string; label: string; kind: PositionKind; name: string | null; job: string | null; job_name: string | null; job_role: JobRole | null; icon_url: string | null; is_substitute: boolean }>
 }
+
+// ───────── 서비스 공지사항 ─────────
+export type NoticeCategory = 'NOTICE' | 'MAINTENANCE' | 'UPDATE'
+export interface NoticeListItem {
+  id: string
+  category: NoticeCategory
+  title: string
+  excerpt: string
+  is_pinned: boolean
+  created_at: string
+}
+export interface Notice {
+  id: string
+  category: NoticeCategory
+  title: string
+  body: string
+  is_pinned: boolean
+  created_at: string
+  updated_at: string
+}
+export interface AdminNotice extends Notice { is_published: boolean }

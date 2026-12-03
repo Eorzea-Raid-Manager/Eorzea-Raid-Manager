@@ -131,3 +131,7 @@ export const LOOT_SLOT_LABEL = {
   WEAPON: '무기', HEAD: '머리', BODY: '몸통', HANDS: '손', LEGS: '다리', FEET: '발',
   EARRING: '귀걸이', NECKLACE: '목걸이', BRACELET: '팔찌', RING: '반지', MATERIAL: '강화 재료', TOKEN: '교환 아이템', OTHER: '기타',
 } as const
+
+import type { NoticeCategory } from '@/types/db'
+export const NOTICE_CATEGORY_LABEL: Record<NoticeCategory, string> = { NOTICE: '공지', MAINTENANCE: '점검', UPDATE: '업데이트' }
+export const NOTICE_CATEGORY_TONE: Record<NoticeCategory, 'gold' | 'warn' | 'ok'> = { NOTICE: 'gold', MAINTENANCE: 'warn', UPDATE: 'ok' }

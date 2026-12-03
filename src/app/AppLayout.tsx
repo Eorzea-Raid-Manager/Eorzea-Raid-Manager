@@ -3,6 +3,7 @@ import { Avatar } from '@/components/common/Avatar'
 import { ContactLine } from '@/components/common/ContactLine'
 import { useIsPlatformAdmin } from '@/features/admin/api'
 import { useAuth } from '@/features/auth/AuthProvider'
+import { NoticeBanner } from '@/features/notices/NoticeBanner'
 import { useUnreadCount } from '@/features/notifications/api'
 import { useProfile } from '@/features/profile/api'
 import { APP_NAME } from '@/lib/config'
@@ -41,7 +42,7 @@ export function AppLayout() {
             <NavLink to="/account" className={link}>계정 설정</NavLink>
             {isAdmin && <NavLink to="/admin" className={link}>운영 관리</NavLink>}
           </nav>
-          <p className="hidden gap-3 px-3 text-xs md:flex"><Link to="/terms" className="text-muted">이용약관</Link><Link to="/privacy" className="text-muted">개인정보</Link></p>
+          <p className="hidden gap-3 px-3 text-xs md:flex"><Link to="/notices" className="text-muted">공지사항</Link><Link to="/terms" className="text-muted">이용약관</Link><Link to="/privacy" className="text-muted">개인정보</Link></p>
           <ContactLine className="hidden px-3 text-[11px] leading-relaxed text-muted md:block" />
           <div className="flex items-center gap-3 px-3 md:mt-4">
             <Avatar name={nickname || '?'} path={profile.data?.avatar_path} size={32} />
@@ -52,9 +53,12 @@ export function AppLayout() {
           </div>
         </div>
       </aside>
-      <main className="min-w-0 flex-[999_1_34rem] px-5 py-8 md:px-10 md:py-10">
-        <div className="mx-auto max-w-5xl"><Outlet /></div>
-      </main>
+      <div className="min-w-0 flex-[999_1_34rem]">
+        <NoticeBanner />
+        <main className="px-5 py-8 md:px-10 md:py-10">
+          <div className="mx-auto max-w-5xl"><Outlet /></div>
+        </main>
+      </div>
     </div>
   )
 }

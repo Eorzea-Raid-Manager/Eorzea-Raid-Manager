@@ -46,6 +46,8 @@ const PollsPage = page(() => import('@/features/polls/PollsPage'), 'PollsPage')
 const PollDetailPage = page(() => import('@/features/polls/PollDetailPage'), 'PollDetailPage')
 const TermsPage = page(() => import('@/features/legal/TermsPage'), 'TermsPage')
 const PrivacyPage = page(() => import('@/features/legal/PrivacyPage'), 'PrivacyPage')
+const NoticesPage = page(() => import('@/features/notices/NoticesPage'), 'NoticesPage')
+const NoticeDetailPage = page(() => import('@/features/notices/NoticeDetailPage'), 'NoticeDetailPage')
 const LootPage = page(() => import('@/features/loot/LootPage'), 'LootPage')
 const SharedRosterPage = page(() => import('@/features/share/SharedRosterPage'), 'SharedRosterPage')
 const AdminPage = page(() => import('@/features/admin/AdminPage'), 'AdminPage')
@@ -67,6 +69,8 @@ export function App() {
               <Route path="/welcome" element={<LandingPage />} />
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/notices" element={<NoticesPage />} />
+              <Route path="/notices/:noticeId" element={<NoticeDetailPage />} />
               <Route path="/s/:token" element={<SharedRosterPage />} />
 
               <Route element={<PublicOnly />}>

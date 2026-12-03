@@ -13,7 +13,7 @@ export function AuthLayout() {
         </div>
         <Outlet />
         <ContactLine className="mt-10 text-xs text-muted" />
-        <p className="mt-3 flex gap-4 text-xs"><Link to="/terms">이용약관</Link><Link to="/privacy">개인정보 처리방침</Link></p>
+        <p className="mt-3 flex gap-4 text-xs"><Link to="/notices">공지사항</Link><Link to="/terms">이용약관</Link><Link to="/privacy">개인정보 처리방침</Link></p>
       </div>
     </div>
   )

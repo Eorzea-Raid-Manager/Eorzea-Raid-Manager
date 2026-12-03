@@ -12,6 +12,7 @@ export function LegalLayout({ title, children }: { title: string; children: Reac
           <span className="ml-2 text-xs text-muted">{APP_NAME}</span>
         </Link>
         <nav className="flex gap-4 text-xs">
+          <Link to="/notices">공지사항</Link>
           <Link to="/terms">이용약관</Link>
           <Link to="/privacy">개인정보 처리방침</Link>
         </nav>
