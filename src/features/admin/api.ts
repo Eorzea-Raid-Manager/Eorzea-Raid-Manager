@@ -33,14 +33,14 @@ export function useAdminOverview(enabled: boolean) {
   })
 }
 
-export function useAdminUsers(query: string, page: number, enabled: boolean) {
+export function useAdminUsers(query: string, page: number, enabled: boolean, unverified = false) {
   return useQuery({
-    queryKey: ['admin', 'users', query, page],
+    queryKey: ['admin', 'users', query, page, unverified],
     enabled,
     placeholderData: keepPreviousData,
     queryFn: async () => {
       const { data, error } = await supabase.rpc('admin_list_users', {
-        p_query: query || null, p_limit: ADMIN_PAGE, p_offset: page * ADMIN_PAGE,
+        p_query: query || null, p_limit: ADMIN_PAGE, p_offset: page * ADMIN_PAGE, p_unverified: unverified,
       })
       if (error) throw error
       const rows = (data as AdminUserRow[]).map((r) => ({

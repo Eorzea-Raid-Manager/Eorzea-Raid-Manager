@@ -80,6 +80,7 @@ function UsersTab() {
   const [input, setInput] = useState('')
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(0)
+  const [unverified, setUnverified] = useState(false)
   const [action, setAction] = useState<UserAction | null>(null)
 
   // 입력이 멈춘 뒤 0.3초 후에 검색합니다.
@@ -88,14 +89,21 @@ function UsersTab() {
     return () => clearTimeout(t)
   }, [input])
 
-  const users = useAdminUsers(query, page, true)
+  const users = useAdminUsers(query, page, true, unverified)
   const total = users.data?.total ?? 0
   const pages = Math.max(1, Math.ceil(total / ADMIN_PAGE))
 
   return (
     <section aria-label="가입자" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="text-sm text-muted tabular-nums">전체 {total}명</p>
+        <div className="flex flex-col gap-1">
+          <p className="text-sm text-muted tabular-nums">{unverified ? '미인증' : '전체'} {total}명</p>
+          <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm">
+            <input type="checkbox" checked={unverified} onChange={(e) => { setUnverified(e.target.checked); setPage(0) }} className="size-4 accent-[var(--color-gold)]" />
+            메일 미인증만 보기
+          </label>
+          {unverified && <p className="text-xs text-muted">가입 3일이 지나도 인증·로그인이 없는 계정은 매일 자동으로 삭제돼요.</p>}
+        </div>
         <div className="w-full sm:w-72">
           <TextInput label="검색" placeholder="닉네임, 이메일, 캐릭터명" value={input} onChange={(e) => setInput(e.target.value)} />
         </div>
