@@ -14,6 +14,7 @@
 
   --font-sans: "Noto Sans KR", system-ui, sans-serif;
   --font-display: "Cinzel", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   --radius-sm: 2px;
   --radius-md: 4px;
