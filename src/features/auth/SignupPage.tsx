@@ -7,6 +7,7 @@ import { Checkbox, TextInput } from '@/components/ui/Fields'
 import { toUserMessage } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
 import { checkEmailAvailable } from './emailCheck'
+import { KakaoLoginButton, OrDivider } from './KakaoLoginButton'
 import { signupSchema, type SignupValues } from './schemas'
 
 type MailCheck =
@@ -79,7 +80,8 @@ export function SignupPage() {
   return (
     <>
       <h1 className="text-2xl font-bold">회원가입</h1>
-      <form onSubmit={onSubmit} noValidate className="mt-6 flex flex-col gap-4">
+      <div className="mt-6"><KakaoLoginButton /><OrDivider /></div>
+      <form onSubmit={onSubmit} noValidate className="mt-4 flex flex-col gap-4">
         <TextInput label="닉네임" autoComplete="nickname" hint="2~20자, 공대원에게 보이는 이름이에요." error={errors.nickname?.message} {...register('nickname')} />
         <div className="flex flex-col gap-1.5">
           <div className="flex items-start gap-2">

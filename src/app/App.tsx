@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import { LandingPage } from '@/features/landing/LandingPage'
 import { LoadingBlock } from '@/components/common/States'
 import { ToastProvider } from '@/components/ui/Toast'
+import { AgreePage } from '@/features/auth/AgreePage'
 import { AuthProvider, PublicOnly, RequireAuth } from '@/features/auth/AuthProvider'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
@@ -78,6 +79,7 @@ export function App() {
 
               <Route element={<RequireAuth />}>
                 <Route path="/update-password" element={<UpdatePasswordPage />} />
+                <Route path="/agree" element={<AgreePage />} />
                 <Route element={<AppLayout />}>
                   <Route index element={<DashboardPage />} />
                   <Route path="calendar" element={<MyCalendarPage />} />

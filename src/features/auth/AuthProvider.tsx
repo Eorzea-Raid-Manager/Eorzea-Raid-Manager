@@ -5,6 +5,7 @@ import { LoadingBlock } from '@/components/common/States'
 import { LandingPage } from '@/features/landing/LandingPage'
 import { rememberPostLoginPath, takePostLoginPath } from '@/lib/invite'
 import { supabase } from '@/lib/supabase'
+import { needsTermsConsent } from './consent'
 
 type AuthState = { session: Session | null; user: User | null; loading: boolean }
 const AuthContext = createContext<AuthState>({ session: null, user: null, loading: true })
@@ -39,6 +40,10 @@ export function RequireAuth() {
     if (location.pathname === '/') return <LandingPage />
     rememberPostLoginPath(location.pathname + location.search)
     return <Navigate to="/login" replace />
+  }
+  // 소셜 로그인으로 처음 들어왔다면 약관 동의부터 받습니다.
+  if (needsTermsConsent(session.user) && location.pathname !== '/agree') {
+    return <Navigate to="/agree" replace state={{ from: location.pathname + location.search }} />
   }
   return <Outlet />
 }

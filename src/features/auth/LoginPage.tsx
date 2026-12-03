@@ -6,10 +6,13 @@ import { Button } from '@/components/ui/Button'
 import { TextInput } from '@/components/ui/Fields'
 import { toUserMessage } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
+import { KakaoLoginButton, OrDivider } from './KakaoLoginButton'
 import { loginSchema, type LoginValues } from './schemas'
 
 export function LoginPage() {
-  const [serverError, setServerError] = useState<string | null>(null)
+  // 소셜 로그인을 취소하거나 실패하면 주소에 error 값이 붙어서 돌아옵니다.
+  const oauthFailed = /[?#&]error(_description)?=/.test(window.location.search + window.location.hash)
+  const [serverError, setServerError] = useState<string | null>(oauthFailed ? '카카오 로그인을 마치지 못했어요. 다시 시도해 주세요.' : null)
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) })
 
   const onSubmit = handleSubmit(async (values) => {
@@ -22,7 +25,8 @@ export function LoginPage() {
   return (
     <>
       <h1 className="text-2xl font-bold">로그인</h1>
-      <form onSubmit={onSubmit} noValidate className="mt-6 flex flex-col gap-4">
+      <div className="mt-6"><KakaoLoginButton label="카카오로 로그인" /><OrDivider /></div>
+      <form onSubmit={onSubmit} noValidate className="mt-4 flex flex-col gap-4">
         <TextInput label="이메일" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
         <TextInput label="비밀번호" type="password" autoComplete="current-password" error={errors.password?.message} {...register('password')} />
         {serverError && <p role="alert" className="text-sm text-danger">{serverError}</p>}
