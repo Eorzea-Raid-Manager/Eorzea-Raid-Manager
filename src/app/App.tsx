@@ -2,6 +2,7 @@ import { lazy, Suspense, type ComponentType } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { LandingPage } from '@/features/landing/LandingPage'
+import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { LoadingBlock } from '@/components/common/States'
 import { ToastProvider } from '@/components/ui/Toast'
 import { AgreePage } from '@/features/auth/AgreePage'
@@ -60,6 +61,7 @@ export function App() {
   if (!isSupabaseConfigured) return <ConfigMissing />
 
   return (
+    <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
         <AuthProvider>
@@ -122,5 +124,6 @@ export function App() {
         </AuthProvider>
       </ToastProvider>
     </QueryClientProvider>
+    </ErrorBoundary>
   )
 }

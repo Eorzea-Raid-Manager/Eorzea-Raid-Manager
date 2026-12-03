@@ -7,6 +7,8 @@ import { Checkbox, TextInput } from '@/components/ui/Fields'
 import { toUserMessage } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
 import { checkEmailAvailable } from './emailCheck'
+import { ResendVerification } from './ResendVerification'
+import { suggestEmail } from './emailTypo'
 import { KakaoLoginButton, OrDivider } from './KakaoLoginButton'
 import { signupSchema, type SignupValues } from './schemas'
 
@@ -32,8 +34,12 @@ export function SignupPage() {
   const [serverError, setServerError] = useState<string | null>(null)
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [mailCheck, setMailCheck] = useState<MailCheck>({ state: 'idle' })
-  const { register, handleSubmit, getValues, trigger, formState: { errors, isSubmitting } } = useForm<SignupValues>({ resolver: zodResolver(signupSchema) })
-  const emailField = register('email', { onChange: () => setMailCheck({ state: 'idle' }) })
+  const { register, handleSubmit, getValues, setValue, trigger, formState: { errors, isSubmitting } } = useForm<SignupValues>({ resolver: zodResolver(signupSchema) })
+  const [suggestion, setSuggestion] = useState<string | null>(null)
+  const emailField = register('email', {
+    onChange: () => { setMailCheck({ state: 'idle' }); setSuggestion(null) },
+    onBlur: () => setSuggestion(suggestEmail(getValues('email'))),
+  })
 
   /** 형식이 맞는 이메일만 서버에 물어봅니다. 결과는 입력한 이메일과 함께 기억합니다. */
   const runCheck = async (): Promise<boolean | null> => {
@@ -72,6 +78,7 @@ export function SignupPage() {
         <p className="mt-4 text-sm leading-relaxed text-muted">
           <span className="text-ink">{sentTo}</span> 로 인증 메일을 보냈어요. 메일의 링크를 누르면 가입이 완료돼요.
         </p>
+        <div className="mt-5"><ResendVerification email={sentTo} /></div>
         <p className="mt-6 text-sm"><Link to="/login">로그인 화면으로</Link></p>
       </>
     )
@@ -90,6 +97,14 @@ export function SignupPage() {
             </div>
             <Button variant="secondary" loading={mailCheck.state === 'checking'} onClick={runCheck} className="mt-[1.625rem] shrink-0">중복 확인</Button>
           </div>
+          {suggestion && (
+            <p role="status" className="text-xs text-warn">
+              혹시 <strong>{suggestion}</strong> 아닌가요?{' '}
+              <button type="button" className="cursor-pointer underline" onClick={() => {
+                setValue('email', suggestion, { shouldValidate: true }); setSuggestion(null); setMailCheck({ state: 'idle' })
+              }}>이 주소로 고치기</button>
+            </p>
+          )}
           <MailCheckNote check={mailCheck} />
         </div>
         <TextInput label="비밀번호" type="password" autoComplete="new-password" hint="8자 이상" error={errors.password?.message} {...register('password')} />
