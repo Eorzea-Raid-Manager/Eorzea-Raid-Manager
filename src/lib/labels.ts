@@ -111,6 +111,8 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   'poll.create': '일정 투표를 만들었어요',
   'poll.confirm': '투표로 일정을 확정했어요',
   'poll.delete': '일정 투표를 삭제했어요',
+  'loot.deliver': '장비 지급을 체크했어요',
+  'loot.undeliver': '장비 지급 체크를 해제했어요',
   'discord.update': '디스코드 연동을 바꿨어요',
   'discord.delete': '디스코드 연동을 해제했어요',
 }
@@ -131,6 +133,8 @@ export const LOOT_SLOT_LABEL = {
   WEAPON: '무기', HEAD: '머리', BODY: '몸통', HANDS: '손', LEGS: '다리', FEET: '발',
   EARRING: '귀걸이', NECKLACE: '목걸이', BRACELET: '팔찌', RING: '반지', MATERIAL: '강화 재료', TOKEN: '교환 아이템', OTHER: '기타',
 } as const
+
+export const LOOT_VIA_LABEL = { DROP: '드롭', PURCHASE: '구매', EXCHANGE: '교환', OTHER: '기타' } as const
 
 import type { InquiryStatus, InquiryType, NoticeCategory } from '@/types/db'
 export const NOTICE_CATEGORY_LABEL: Record<NoticeCategory, string> = { NOTICE: '공지', MAINTENANCE: '점검', UPDATE: '업데이트' }
