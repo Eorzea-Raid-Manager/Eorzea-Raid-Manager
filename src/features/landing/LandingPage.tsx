@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { buttonClass } from '@/components/ui/Button'
 import { ContactLine } from '@/components/common/ContactLine'
+import { RaidBoard } from '@/features/landing/RaidBoard'
 import { NoticeBanner } from '@/features/notices/NoticeBanner'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { APP_NAME } from '@/lib/config'
@@ -31,7 +32,7 @@ export function LandingPage() {
 
       <main>
         <Hero />
-        <Week />
+        <RaidBoard />
         <Roles />
         <Start />
         <Faq />
@@ -113,59 +114,6 @@ function SchedulePreview() {
         디스코드를 연결하면 미응답자에게 시작 24시간 전에 한 번 더 알립니다.
       </figcaption>
     </figure>
-  )
-}
-
-const WEEK = [
-  {
-    when: '월요일',
-    who: '공대장',
-    text: '매주 화·목 21시 일정을 반복으로 한 번에 등록합니다. 시작 시간은 모두 한국 시간 기준입니다.',
-  },
-  {
-    when: '월 ~ 화',
-    who: '공대원',
-    text: '참석, 부분 참석, 불참 중 하나로 응답합니다. 응답하지 않은 사람에게는 24시간 전에 디스코드 알림이 갑니다.',
-  },
-  {
-    when: '화요일 20:00',
-    who: '모두',
-    text: '시작 1시간 전 알림. 로스터에서 오늘 들어올 직업과 대타를 확인합니다.',
-  },
-  {
-    when: '화요일 23:30',
-    who: '공대장',
-    text: '진행한 층과 클리어 여부를 기록하고, 다음 주 공지를 상단에 고정합니다.',
-  },
-  {
-    when: '월말',
-    who: '공대장',
-    text: '출석률 통계를 확인합니다. 공대원은 일정을 휴대폰 캘린더(.ics)로 내보낼 수 있습니다.',
-  },
-]
-
-function Week() {
-  return (
-    <section className="border-t border-elevated">
-      <div className="mx-auto max-w-5xl px-5 py-20">
-        <h2 className="text-xl font-bold md:text-2xl">한 주는 이렇게 흘러갑니다</h2>
-        <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted">
-          기능 목록 대신, 화·목 21시에 모이는 공대의 한 주를 따라가 보세요.
-        </p>
-        <ol className="mt-12 border-l border-elevated">
-          {WEEK.map((step) => (
-            <li key={step.when} className="relative grid gap-1 pb-10 pl-6 last:pb-0 md:grid-cols-[10rem_1fr] md:gap-8">
-              <span className="absolute -left-[3px] top-2 h-[5px] w-[5px] bg-gold" aria-hidden />
-              <div>
-                <p className="text-sm font-medium tabular-nums">{step.when}</p>
-                <p className="text-xs text-muted">{step.who}</p>
-              </div>
-              <p className="max-w-xl text-sm leading-relaxed text-ink/90">{step.text}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
   )
 }
 
