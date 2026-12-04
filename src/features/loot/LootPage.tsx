@@ -11,6 +11,7 @@ import { useJobs } from '@/features/parties/api'
 import { useRaidProgress } from '@/features/raid/api'
 import { toUserMessage } from '@/lib/errors'
 import { LOOT_SLOT_LABEL, LOOT_VIA_LABEL } from '@/lib/labels'
+import { downloadCsv, lootCsv } from '@/lib/csv'
 import { can } from '@/lib/permissions'
 import { todayKey } from '@/lib/schedule'
 import type { LootRecord, LootSlot, LootVia } from '@/types/db'
@@ -31,6 +32,7 @@ export function LootPage() {
   const del = useDeleteLoot(party.id)
   const deliver = useSetLootDelivered(party.id)
   const jobs = useJobs()
+  const raidList = useRaidProgress(party.id)
   const [filter, setFilter] = useState<Filter>('ALL')
   const toast = useToast()
 
@@ -53,6 +55,7 @@ export function LootPage() {
   const byWho = who ? rows.filter((r) => (r.recipient_user_id ?? r.recipient_name) === who) : rows
   const done = rows.filter((r) => r.delivered_at).length
   const shown = byWho.filter((r) => filter === 'ALL' || (filter === 'DONE') === !!r.delivered_at)
+  const raidNames = new Map((raidList.data ?? []).map((x) => [x.id, `${x.raid_name}${x.floor ? ` ${x.floor}층` : ''}`]))
   const jobName = new Map((jobs.data ?? []).map((j) => [j.code, j.name_ko]))
   const toggle = async (r: LootRecord) => {
     try { await deliver.mutateAsync({ id: r.id, delivered: !r.delivered_at }) } catch (e) { toast.error(toUserMessage(e)) }
@@ -66,7 +69,10 @@ export function LootPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-xl text-sm leading-relaxed text-muted">누가 어떤 장비를 받았는지 기록해 두면 다음 분배를 정할 때 참고할 수 있어요.</p>
-        {canEdit && !editing && <Button onClick={() => setEditing({ id: null, progress: null, floor: null, item: '', slot: 'WEAPON', recipient: members[0]?.user_id ?? '', date: todayKey(), note: '', via: 'DROP', job: null })}>분배 기록</Button>}
+        <div className="flex gap-2">
+          {rows.length > 0 && <Button variant="secondary" onClick={() => downloadCsv(`${party.name}-장비분배`, lootCsv(rows, (c) => jobName.get(c) ?? c, (id) => raidNames.get(id ?? '') ?? ''))}>CSV 내려받기</Button>}
+          {canEdit && !editing && <Button onClick={() => setEditing({ id: null, progress: null, floor: null, item: '', slot: 'WEAPON', recipient: members[0]?.user_id ?? '', date: todayKey(), note: '', via: 'DROP', job: null })}>분배 기록</Button>}
+        </div>
       </div>
 
       {editing && <LootForm partyId={party.id} value={editing} onClose={() => setEditing(null)} />}
