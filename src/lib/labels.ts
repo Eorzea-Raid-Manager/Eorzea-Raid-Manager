@@ -70,6 +70,7 @@ export const SCHEDULE_ACTION_LABEL: Record<string, string> = {
   'roster.save': '로스터 저장',
   'roster.copy': '로스터 복사',
   'roster.template': '템플릿 적용',
+  'roster.save_shared': '편집 링크로 로스터 저장',
 }
 
 export const RAID_STATUS_LABEL = { NOT_STARTED: '시작 전', PROGRESS: '진행 중', CLEAR: '클리어' } as const
@@ -108,6 +109,8 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   'party.delete_request': '공대 삭제를 예약했어요',
   'party.delete_cancel': '공대 삭제를 취소했어요',
   'roster.share': '로스터 공유 링크를 만들었어요',
+  'roster.share_edit': '로스터 편집 링크를 만들었어요',
+  'roster.save_shared': '편집 링크로 로스터를 바꿨어요',
   'poll.create': '일정 투표를 만들었어요',
   'poll.confirm': '투표로 일정을 확정했어요',
   'poll.delete': '일정 투표를 삭제했어요',

@@ -425,7 +425,11 @@ export interface SharedRoster {
   end_at: string
   cancelled: boolean
   expires_at: string
-  assignments: Array<{ position: string; label: string; kind: PositionKind; name: string | null; job: string | null; job_name: string | null; job_role: JobRole | null; icon_url: string | null; is_substitute: boolean }>
+  can_edit: boolean
+  /** 편집 링크이고, 로그인했고, 일정이 열려 있어 지금 저장할 수 있는지 */
+  editable: boolean
+  members: Array<{ user_id: string; nickname: string }>
+  assignments: Array<{ position: string; label: string; kind: PositionKind; name: string | null; member_user_id: string | null; substitute_name: string | null; job: string | null; job_name: string | null; job_role: JobRole | null; icon_url: string | null; is_substitute: boolean }>
 }
 
 // ───────── 서비스 공지사항 ─────────

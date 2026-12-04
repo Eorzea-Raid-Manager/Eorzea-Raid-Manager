@@ -14,6 +14,8 @@ const MESSAGES: Array<[RegExp, string]> = [
   [/no deletion scheduled/i, '삭제가 예약되어 있지 않아요.'],
   [/party pending deletion/i, '삭제가 예약된 공대는 보관을 바꿀 수 없어요. 먼저 삭제를 취소해 주세요.'],
   [/share not found/i, '만료됐거나 폐기된 공유 링크예요.'],
+  [/schedule closed/i, '취소됐거나 보관된 일정이라 편성을 바꿀 수 없어요.'],
+  [/too many edits/i, '이 링크로 너무 자주 저장했어요. 잠시 뒤에 다시 시도해 주세요.'],
   [/invalid hours/i, '공유 기간은 1시간~30일이에요.'],
   [/new owner must be a member/i, '받는 사람은 공대원이어야 해요.'],
   [/item required/i, '아이템 이름을 입력해 주세요.'],

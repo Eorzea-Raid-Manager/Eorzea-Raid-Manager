@@ -138,7 +138,7 @@ function Detail({ schedule }: { schedule: Schedule }) {
                 <li key={h.id} className="flex flex-wrap gap-x-3 border-t border-elevated py-2 first:border-t-0">
                   <span className="w-24 tabular-nums text-muted">{formatSeoul(h.created_at, 'M/d HH:mm')}</span>
                   <span>{SCHEDULE_ACTION_LABEL[h.action] ?? h.action}</span>
-                  <span className="text-muted">{actor?.profiles?.nickname ?? '탈퇴한 공대원'}</span>
+                  <span className="text-muted">{actor?.profiles?.nickname ?? (typeof h.detail?.editor === 'string' ? `${h.detail.editor} (링크)` : '탈퇴한 공대원')}</span>
                 </li>
               )
             })}
