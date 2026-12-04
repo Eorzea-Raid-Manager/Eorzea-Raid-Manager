@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { EmptyState, ErrorNotice, LoadingBlock } from '@/components/common/States'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { useAuth } from '@/features/auth/AuthProvider'
+import { NextRaidBoard } from '@/features/dashboard/NextRaidBoard'
 import { useMyParties } from '@/features/parties/api'
 import { schedulePath } from '@/features/schedules/ScheduleViews'
 import { useMyAttendance, useMySchedules, useRespondAttendance } from '@/features/schedules/api'
@@ -63,6 +64,7 @@ export function DashboardPage() {
   const myStatus = useMemo(() => new Map<string, AttendanceStatus>((attendance.data ?? []).map((a) => [a.schedule_id, a.status])), [attendance.data])
   const statusOf = (id: string): AttendanceStatus => myStatus.get(id) ?? 'PENDING'
   const needResponse = upcoming.filter((s) => !s.is_cancelled && !isAttendanceClosed(s.attendance_deadline) && statusOf(s.id) === 'PENDING')
+  const nextRaid = upcoming.find((s) => !s.is_cancelled)
   const next2weeks = upcoming.filter((s) => dayKey(s.start_at) < addDays(today, 14))
   const loading = schedules.isLoading || attendance.isLoading || parties.isLoading
   const error = schedules.error ?? attendance.error ?? parties.error
@@ -113,6 +115,8 @@ export function DashboardPage() {
               })}
             </div>
           </section>
+
+          {nextRaid && <NextRaidBoard key={nextRaid.id} schedule={nextRaid} userId={userId} />}
 
           {needResponse.length > 0 && (
             <section aria-labelledby="need-title">
