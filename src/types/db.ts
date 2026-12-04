@@ -410,6 +410,7 @@ export interface LootRecord {
   note: string | null
   acquired_via: LootVia
   job_code: string | null
+  item_icon: number | null
   delivered_at: string | null
   delivered_by: string | null
   created_at: string

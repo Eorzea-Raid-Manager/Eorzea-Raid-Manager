@@ -29,7 +29,7 @@ describe('buildCsv', () => {
 
 const loot = (o: Partial<LootRecord>): LootRecord => ({
   id: 'l', party_id: 'p', raid_progress_id: null, floor: 2, item_name: '영웅 머리', slot: 'HEAD', recipient_user_id: 'u', recipient_name: '서늬',
-  obtained_on: '2026-12-01', note: null, acquired_via: 'PURCHASE', job_code: 'DRK', delivered_at: '2026-12-02T00:00:00Z', delivered_by: 'u', created_at: '', ...o,
+  obtained_on: '2026-12-01', note: null, acquired_via: 'PURCHASE', job_code: 'DRK', item_icon: null, delivered_at: '2026-12-02T00:00:00Z', delivered_by: 'u', created_at: '', ...o,
 })
 
 describe('lootCsv', () => {

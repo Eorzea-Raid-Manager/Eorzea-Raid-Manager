@@ -15,6 +15,7 @@ import { downloadCsv, lootCsv } from '@/lib/csv'
 import { can } from '@/lib/permissions'
 import { todayKey } from '@/lib/schedule'
 import type { LootRecord, LootSlot, LootVia } from '@/types/db'
+import { ItemCombobox, ItemIcon } from './ItemCombobox'
 import { useDeleteLoot, useLoot, useSaveLoot, useSetLootDelivered, type LootInput } from './api'
 
 const SLOTS = Object.keys(LOOT_SLOT_LABEL) as LootSlot[]
@@ -71,7 +72,7 @@ export function LootPage() {
         <p className="max-w-xl text-sm leading-relaxed text-muted">누가 어떤 장비를 받았는지 기록해 두면 다음 분배를 정할 때 참고할 수 있어요.</p>
         <div className="flex gap-2">
           {rows.length > 0 && <Button variant="secondary" onClick={() => downloadCsv(`${party.name}-장비분배`, lootCsv(rows, (c) => jobName.get(c) ?? c, (id) => raidNames.get(id ?? '') ?? ''))}>CSV 내려받기</Button>}
-          {canEdit && !editing && <Button onClick={() => setEditing({ id: null, progress: null, floor: null, item: '', slot: 'WEAPON', recipient: members[0]?.user_id ?? '', date: todayKey(), note: '', via: 'DROP', job: null })}>분배 기록</Button>}
+          {canEdit && !editing && <Button onClick={() => setEditing({ id: null, progress: null, floor: null, item: '', slot: 'WEAPON', recipient: members[0]?.user_id ?? '', date: todayKey(), note: '', via: 'DROP', job: null, icon: null })}>분배 기록</Button>}
         </div>
       </div>
 
@@ -113,7 +114,7 @@ export function LootPage() {
                 <Badge tone="muted">{LOOT_SLOT_LABEL[r.slot]}</Badge>
                 <span className="text-xs text-muted">{LOOT_VIA_LABEL[r.acquired_via]}</span>
                 <span className="min-w-0 flex-1 basis-40 break-words">
-                  <span className="font-medium">{r.item_name}</span>{r.floor ? <span className="text-xs text-muted"> · {r.floor}층</span> : null}
+                  <span className="inline-flex items-center gap-2 align-middle">{r.item_icon ? <ItemIcon icon={r.item_icon} /> : null}<span className="font-medium">{r.item_name}</span></span>{r.floor ? <span className="text-xs text-muted"> · {r.floor}층</span> : null}
                   {r.note && <span className="block text-xs text-muted">{r.note}</span>}
                 </span>
                 <span className="flex items-center gap-1 text-sm text-gold">
@@ -132,7 +133,7 @@ export function LootPage() {
                 {canEdit && (
                   <span className="flex gap-1">
                     <button type="button" className="min-h-9 cursor-pointer px-1 text-xs text-muted hover:text-ink"
-                      onClick={() => setEditing({ id: r.id, progress: r.raid_progress_id, floor: r.floor, item: r.item_name, slot: r.slot, recipient: r.recipient_user_id ?? '', date: r.obtained_on, note: r.note ?? '', via: r.acquired_via, job: r.job_code })}>수정</button>
+                      onClick={() => setEditing({ id: r.id, progress: r.raid_progress_id, floor: r.floor, item: r.item_name, slot: r.slot, recipient: r.recipient_user_id ?? '', date: r.obtained_on, note: r.note ?? '', via: r.acquired_via, job: r.job_code, icon: r.item_icon })}>수정</button>
                     <button type="button" className="min-h-9 cursor-pointer px-1 text-xs text-muted hover:text-danger" onClick={() => setConfirm(r)}>삭제</button>
                   </span>
                 )}
@@ -168,7 +169,8 @@ function LootForm({ partyId, value, onClose }: { partyId: string; value: LootInp
     <form onSubmit={submit} className="flex flex-col gap-4 border border-elevated bg-surface p-4">
       <h2 className="text-sm font-bold">{v.id ? '분배 기록 수정' : '분배 기록'}</h2>
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextInput label="아이템 이름" required maxLength={60} value={v.item} onChange={(e) => set('item', e.target.value)} />
+        <ItemCombobox value={v.item} icon={v.icon} onText={(t) => setV((c) => ({ ...c, item: t, icon: null }))}
+          onPick={(g) => setV((c) => ({ ...c, item: g.name, icon: g.icon, slot: g.slot }))} />
         <SelectInput label="부위" value={v.slot} onChange={(e) => set('slot', e.target.value as LootSlot)}>
           {SLOTS.map((s) => <option key={s} value={s}>{LOOT_SLOT_LABEL[s]}</option>)}
         </SelectInput>

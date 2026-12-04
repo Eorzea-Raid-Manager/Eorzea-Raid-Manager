@@ -136,3 +136,22 @@ describe('분배 체크시트', () => {
   })
 })
 
+
+describe('아이템 아이콘 번호', () => {
+  it('아이콘 번호를 저장하고 수정하면 바뀌며, 번호 없이 호출해도 된다', async () => {
+    await as(A)
+    const id = (await q<{ id: string }>(
+      `select public.save_loot($1, null, null, 2::smallint, '영웅 장갑', 'HANDS', $2, $3::date, null, 'DROP', null, 36763) as id`, [P1, C, today()]))[0].id
+    expect((await q<{ item_icon: number }>(`select item_icon from public.loot_records where id = $1`, [id]))[0].item_icon).toBe(36763)
+    await q(`select public.save_loot($1, $2, null, 2::smallint, '영웅 장갑', 'HANDS', $3, $4::date, null, 'DROP', null, null)`, [P1, id, C, today()])
+    expect((await q<{ item_icon: number | null }>(`select item_icon from public.loot_records where id = $1`, [id]))[0].item_icon).toBeNull()
+    const old = (await q<{ id: string }>(`select public.save_loot($1, null, null, null, '무기', 'WEAPON', $2, $3::date) as id`, [P1, C, today()]))[0].id
+    expect((await q<{ item_icon: number | null }>(`select item_icon from public.loot_records where id = $1`, [old]))[0].item_icon).toBeNull()
+  })
+
+  it('범위를 벗어난 아이콘 번호는 거부된다', async () => {
+    await as(A)
+    await expect(q(`select public.save_loot($1, null, null, null, 'x', 'OTHER', $2, $3::date, null, 'DROP', null, 0)`, [P1, C, today()])).rejects.toThrow()
+    await expect(q(`select public.save_loot($1, null, null, null, 'x', 'OTHER', $2, $3::date, null, 'DROP', null, 1000000)`, [P1, C, today()])).rejects.toThrow()
+  })
+})

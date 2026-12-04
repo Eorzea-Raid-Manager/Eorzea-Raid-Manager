@@ -18,7 +18,7 @@ export function useLoot(partyId: string) {
 
 export type LootInput = {
   id: string | null; progress: string | null; floor: number | null; item: string; slot: LootSlot
-  recipient: string; date: string; note: string; via: LootVia; job: string | null
+  recipient: string; date: string; note: string; via: LootVia; job: string | null; icon: number | null
 }
 
 export function useSaveLoot(partyId: string) {
@@ -27,7 +27,7 @@ export function useSaveLoot(partyId: string) {
     mutationFn: async (v: LootInput) => {
       const { error } = await supabase.rpc('save_loot', {
         p_party: partyId, p_id: v.id, p_progress: v.progress, p_floor: v.floor, p_item: v.item, p_slot: v.slot,
-        p_recipient: v.recipient, p_date: v.date, p_note: v.note || null, p_via: v.via, p_job: v.job,
+        p_recipient: v.recipient, p_date: v.date, p_note: v.note || null, p_via: v.via, p_job: v.job, p_icon: v.icon,
       })
       if (error) throw error
     },
