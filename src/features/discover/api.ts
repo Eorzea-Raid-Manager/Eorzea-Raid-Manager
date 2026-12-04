@@ -7,6 +7,9 @@ export type SearchFilter = { jobs: string[]; slots: string[]; openOnly: boolean 
 export function useSearchParties(f: SearchFilter) {
   return useQuery({
     queryKey: ['discover', f.jobs, f.slots, f.openOnly],
+    staleTime: 60_000,
+    retry: false,
+    refetchOnWindowFocus: false,
     queryFn: async () => {
       const { data, error } = await supabase.rpc('search_public_parties', {
         p_jobs: f.jobs, p_slots: f.slots, p_open_only: f.openOnly, p_limit: 30, p_offset: 0,

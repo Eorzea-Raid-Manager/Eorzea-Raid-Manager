@@ -1,5 +1,6 @@
 // 서버·인증 오류를 사용자에게 보여줄 한국어 문장으로 바꿉니다.
 const MESSAGES: Array<[RegExp, string]> = [
+  [/too many searches/i, '검색을 너무 자주 했어요. 잠시 뒤에 다시 시도해 주세요.'],
   [/too many inquiries/i, '문의는 하루 5건까지 보낼 수 있어요. 내일 다시 시도해 주세요.'],
   [/too many messages/i, '하루에 이어서 쓸 수 있는 글은 20개까지예요.'],
   [/inquiry not found/i, '삭제됐거나 없는 문의예요.'],
@@ -13,6 +14,10 @@ const MESSAGES: Array<[RegExp, string]> = [
   [/no deletion scheduled/i, '삭제가 예약되어 있지 않아요.'],
   [/party pending deletion/i, '삭제가 예약된 공대는 보관을 바꿀 수 없어요. 먼저 삭제를 취소해 주세요.'],
   [/share not found/i, '만료됐거나 폐기된 공유 링크예요.'],
+  [/schedule closed/i, '취소됐거나 보관된 일정이라 편성을 바꿀 수 없어요.'],
+  [/invalid discord id/i, '디스코드 사용자 ID는 17~20자리 숫자예요. 닉네임이 아니라 숫자 ID를 입력해 주세요.'],
+  [/discord already linked/i, '이미 다른 계정에 연동된 디스코드 계정이에요.'],
+  [/too many edits/i, '이 링크로 너무 자주 저장했어요. 잠시 뒤에 다시 시도해 주세요.'],
   [/invalid hours/i, '공유 기간은 1시간~30일이에요.'],
   [/new owner must be a member/i, '받는 사람은 공대원이어야 해요.'],
   [/item required/i, '아이템 이름을 입력해 주세요.'],

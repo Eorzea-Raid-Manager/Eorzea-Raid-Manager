@@ -39,6 +39,8 @@ npm run dev
 | `VITE_SUPABASE_URL` | Supabase 프로젝트 URL |
 | `VITE_SUPABASE_ANON_KEY` | anon(public) 키. 공개돼도 안전하며 접근 제어는 RLS가 담당 |
 | `VITE_ENABLE_KAKAO_LOGIN` | `true`면 로그인·가입 화면에 카카오 버튼 표시 (기본 꺼짐) |
+| `VITE_ENABLE_DISCORD_DM` | `true`면 계정 설정에 디스코드 개인 알림 연동 표시 (기본 꺼짐, 봇 설정 후) |
+| `VITE_DISCORD_SERVER_INVITE` | 봇이 있는 디스코드 서버 초대 주소 (선택) |
 | `VITE_APP_NAME` | 서비스 이름 |
 | `VITE_OPERATOR_NAME` | 약관·방침에 표시할 운영자 이름 (기본값 있음) |
 | `VITE_CONTACT_EMAIL` | 문의 이메일 (기본값 `ybs8624@naver.com`) |
@@ -67,7 +69,7 @@ npm run dev
 2. **SMTP**: 기본 메일 발송은 한도가 매우 낮아 커스텀 SMTP를 씁니다. Resend에 도메인(`eorzearaid.com`)을 인증하고, Authentication → SMTP Settings에 `smtp.resend.com`, 포트 465, 사용자 `resend`, 비밀번호는 Resend API 키를 입력합니다. API 키는 Supabase 설정에만 넣고 코드나 `.env`에는 두지 않습니다. 무료 플랜은 하루 100통, 한 달 3,000통이며 가입 인증·재발송·비밀번호 재설정이 함께 씁니다.
 3. **Kakao 로그인**: 카카오 개발자 콘솔에서 카카오 로그인을 켜고 Redirect URI에 `https://<프로젝트 ID>.supabase.co/auth/v1/callback`을 등록합니다. 동의항목은 닉네임(`profile_nickname`)만 설정합니다. Supabase → Providers → Kakao에 REST API 키와 Client Secret을 넣고 **Allow users without an email**을 켠 뒤 저장합니다. 그다음 Vercel에 `VITE_ENABLE_KAKAO_LOGIN=true`를 넣고 재배포합니다.
 4. **관리자 지정**: `insert into public.platform_admins (user_id) values ('<내 user id>');` (SQL로만 가능)
-5. 디스코드 알림을 쓸 경우 [`docs/06-discord-setup.md`](docs/06-discord-setup.md)
+5. 디스코드 알림을 쓸 경우 [`docs/06-discord-setup.md`](docs/06-discord-setup.md), 개인 알림(DM)은 [`docs/08-discord-dm-setup.md`](docs/08-discord-dm-setup.md)
 
 카카오 계정에는 이메일과 비밀번호가 없어서, 같은 사람이 이메일로 가입한 계정과 합쳐지지 않고 별도 계정이 됩니다. 소셜 로그인으로 처음 들어온 사용자는 약관 동의 화면(`/agree`)을 거치며, 동의 시각은 `user_metadata.terms_agreed_at`에 저장됩니다.
 

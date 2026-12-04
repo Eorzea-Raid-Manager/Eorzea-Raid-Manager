@@ -9,6 +9,7 @@ import { useToast } from '@/components/ui/Toast'
 import { usePartyContext } from '@/features/parties/PartyContext'
 import { toUserMessage } from '@/lib/errors'
 import { PARTY_TYPES, PARTY_TYPE_LABEL, RAID_STATUS_LABEL, RAID_STATUS_TONE } from '@/lib/labels'
+import { attemptsCsv, downloadCsv, raidCsv } from '@/lib/csv'
 import { can } from '@/lib/permissions'
 import { attemptSummary } from '@/lib/stats'
 import { formatSeoul } from '@/lib/time'
@@ -45,7 +46,15 @@ export function RaidPage() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">공대가 도전 중인 레이드와 트라이 기록이에요.</p>
-        {canEdit && !editing && <Button size="sm" onClick={() => setEditing(blank(party.type))}>레이드 추가</Button>}
+        <div className="flex gap-2">
+          {rows.length > 0 && (
+            <>
+              <Button size="sm" variant="secondary" onClick={() => downloadCsv(`${party.name}-레이드`, raidCsv(rows, attempts.data ?? []))}>레이드 CSV</Button>
+              <Button size="sm" variant="secondary" disabled={!attempts.data?.length} onClick={() => downloadCsv(`${party.name}-트라이기록`, attemptsCsv(attempts.data ?? [], (id) => rows.find((x) => x.id === id)?.raid_name ?? ''))}>트라이 CSV</Button>
+            </>
+          )}
+          {canEdit && !editing && <Button size="sm" onClick={() => setEditing(blank(party.type))}>레이드 추가</Button>}
+        </div>
       </div>
 
       {editing && <RaidForm partyId={party.id} value={editing} onClose={() => setEditing(null)} />}
