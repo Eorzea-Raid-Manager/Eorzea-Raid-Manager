@@ -8,6 +8,7 @@ import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useProfile } from './api'
 import { DeleteAccount } from './DeleteAccount'
+import { DiscordDmSettings } from '@/features/notifications/discordDm'
 import { NotificationPrefs } from '@/features/notifications/prefs'
 import { hasPasswordLogin, PROVIDER_LABEL } from '@/features/auth/consent'
 import { updatePasswordSchema, type UpdatePasswordValues } from '@/features/auth/schemas'
@@ -62,6 +63,7 @@ export function AccountPage() {
       )}
 
       <NotificationPrefs userId={user!.id} />
+      <DiscordDmSettings userId={user!.id} />
 
       <section aria-labelledby="out-title" className="border-t border-elevated pt-8">
         <h2 id="out-title" className="text-lg font-bold">로그아웃</h2>
