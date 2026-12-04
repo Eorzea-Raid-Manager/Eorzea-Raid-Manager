@@ -101,7 +101,7 @@ function MyResponse({ schedule, mine, lockedReason }: { schedule: Schedule; mine
     if (status === 'PARTIAL' && kstInputToIso(leave) <= kstInputToIso(arrival)) { toast.error('도착 시각은 퇴장 시각보다 앞이어야 해요.'); return }
     try {
       await respond.mutateAsync({ status, arrival: status === 'PARTIAL' ? kstInputToIso(arrival) : null, leave: status === 'PARTIAL' ? kstInputToIso(leave) : null, reason })
-      toast.success('참석 응답을 저장했어요.')
+      toast.success(`응답을 '${ATTENDANCE_LABEL[status]}'으로 저장했어요.`)
     } catch (e) { toast.error(toUserMessage(e)) }
   }
 
