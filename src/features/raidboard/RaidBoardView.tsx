@@ -106,9 +106,11 @@ export interface RaidBoardViewProps {
   left?: string
   sample?: boolean
   action?: ReactNode
+  /** 파티 리스트 아래 줄. 내 응답 바꾸기 같은 조작을 넣습니다. */
+  footer?: ReactNode
 }
 
-export function RaidBoardView({ rows, party, title, when, left, sample, action }: RaidBoardViewProps) {
+export function RaidBoardView({ rows, party, title, when, left, sample, action, footer }: RaidBoardViewProps) {
   const sum = summarizeBoard(rows)
   const c = sum.count
   const detail = [c.PARTIAL ? `부분 ${c.PARTIAL}` : '', c.PENDING ? `대기 ${c.PENDING}` : '', c.ABSENT ? `불참 ${c.ABSENT}` : '', c.EMPTY ? `빈 자리 ${c.EMPTY}` : ''].filter(Boolean).join(' · ')
@@ -133,6 +135,7 @@ export function RaidBoardView({ rows, party, title, when, left, sample, action }
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start">
         <Frame en="PARTY LIST" ko="파티 리스트" right={<span className="font-mono text-xs text-muted">{sum.total}명</span>}>
           <ul>{rows.map((r, i) => <PartyRow key={r.key} row={r} n={i + 1} />)}</ul>
+          {footer && <div className={cn('border-t bg-elevated/40 px-4 py-3', FRAME)}>{footer}</div>}
         </Frame>
 
         <Frame en="READY CHECK" ko="준비 확인">
