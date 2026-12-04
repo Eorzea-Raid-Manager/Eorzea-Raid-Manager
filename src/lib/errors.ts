@@ -1,5 +1,6 @@
 // 서버·인증 오류를 사용자에게 보여줄 한국어 문장으로 바꿉니다.
 const MESSAGES: Array<[RegExp, string]> = [
+  [/too many searches/i, '검색을 너무 자주 했어요. 잠시 뒤에 다시 시도해 주세요.'],
   [/too many inquiries/i, '문의는 하루 5건까지 보낼 수 있어요. 내일 다시 시도해 주세요.'],
   [/too many messages/i, '하루에 이어서 쓸 수 있는 글은 20개까지예요.'],
   [/inquiry not found/i, '삭제됐거나 없는 문의예요.'],
