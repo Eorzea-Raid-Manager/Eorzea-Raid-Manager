@@ -149,6 +149,14 @@ export interface Attendance {
   responded_at: string | null
 }
 
+export interface ReadyCheckLog {
+  sent_at: string
+  /** 보낼 때 응답이 없던 사람 수 */
+  pending: number
+  /** 실제로 알림이 만들어진 사람 수 (알림을 끈 사람은 빠집니다) */
+  notified: number
+}
+
 export interface AttendanceHistory {
   id: string
   user_id: string

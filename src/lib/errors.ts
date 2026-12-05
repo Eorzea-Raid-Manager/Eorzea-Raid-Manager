@@ -65,6 +65,8 @@ const MESSAGES: Array<[RegExp, string]> = [
   [/invalid slot code/i, '존재하지 않는 활동 시간대예요.'],
   [/expires_hours/i, '초대 유효 시간은 1~720시간이어야 해요.'],
   [/max_uses/i, '사용 횟수 제한은 1~100 사이여야 해요.'],
+  [/too many ready checks/i, '준비 확인은 일정마다 1시간에 한 번만 보낼 수 있어요.'],
+  [/schedule not found/i, '삭제됐거나 없는 일정이에요.'],
   [/attendance closed/i, '참석 응답이 마감된 일정이에요.'],
   [/schedule cancelled/i, '취소된 일정이에요.'],
   [/schedule ended/i, '이미 끝난 일정이에요.'],
