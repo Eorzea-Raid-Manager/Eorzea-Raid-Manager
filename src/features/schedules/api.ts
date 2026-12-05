@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import type {
-  Attendance, AttendanceHistory, AttendanceStatus, PartyTemplate, PartyType, RecurrenceRule, RosterAssignment,
+  Attendance, AttendanceHistory, AttendanceStatus, PartyTemplate, ReadyCheckLog, PartyType, RecurrenceRule, RosterAssignment,
   RosterDraftItem, RosterPosition, Schedule, ScheduleHistoryRow, ScheduleWithParty,
 } from '@/types/db'
 
@@ -19,6 +19,7 @@ export const skeys = {
   attendance: (id: string) => ['schedule', id, 'attendance'] as const,
   attHistory: (id: string) => ['schedule', id, 'attendance-history'] as const,
   history: (id: string) => ['schedule', id, 'history'] as const,
+  readyCheck: (id: string) => ['schedule', id, 'ready-check'] as const,
   roster: (id: string) => ['schedule', id, 'roster'] as const,
   positions: ['roster-positions'] as const,
   templates: (partyId: string) => ['party', partyId, 'templates'] as const,
@@ -261,6 +262,32 @@ export function useSetMemberAttendance(scheduleId: string) {
     }),
     () => [skeys.attendance(scheduleId), skeys.attHistory(scheduleId)],
   )
+}
+
+/** 마지막 준비 확인 전송 기록. 참석 관리 권한자만 읽을 수 있습니다. */
+export function useReadyCheckLog(scheduleId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: skeys.readyCheck(scheduleId),
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('ready_check_log').select('sent_at, pending, notified')
+        .eq('schedule_id', scheduleId).order('sent_at', { ascending: false }).limit(1).returns<ReadyCheckLog[]>()
+      if (error) throw error
+      return data[0] ?? null
+    },
+  })
+}
+
+/** 아직 응답하지 않은 공대원에게 준비 확인을 보냅니다. 일정마다 1시간에 한 번만 됩니다. */
+export function useSendReadyCheck(scheduleId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async () => {
+      const rows = await rpc<{ pending_count: number; notified_count: number }[]>('send_ready_check', { p_schedule: scheduleId })
+      return rows[0] ?? { pending_count: 0, notified_count: 0 }
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: skeys.readyCheck(scheduleId) }),
+  })
 }
 
 export function useCloseAttendance(scheduleId: string) {
